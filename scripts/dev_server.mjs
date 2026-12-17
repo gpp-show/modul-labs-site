@@ -34,6 +34,7 @@ http.createServer(async (req, res) => {
     let file = path.join(root, decodeURIComponent(url.pathname));
     if (!file.startsWith(root)) { res.statusCode = 403; return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
+    if (!fs.existsSync(file) && fs.existsSync(file + ".html")) file += ".html";   // clean URLs, as on Vercel
     if (!fs.existsSync(file) || file.includes(`${path.sep}api${path.sep}`)) { res.statusCode = 404; return res.end("Not found"); }
     res.setHeader("Content-Type", TYPES[path.extname(file)] || "application/octet-stream");
     res.setHeader("Cache-Control", "no-store");
