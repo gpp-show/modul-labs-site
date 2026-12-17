@@ -1,23 +1,34 @@
-// Sending: through Google Workspace's Gmail, signed in as the studio mailbox with an app password.
-//   GMAIL_USER          the mailbox that sends, e.g. info@modul-labs.com
-//   GMAIL_APP_PASSWORD  a 16-character app password for that mailbox (Google Account > Security > App passwords;
-//                       needs 2-Step Verification on, and app passwords allowed by the Workspace admin)
+// Sending, using whichever mail settings the Vercel project has:
+//   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS   the contact-form settings the live Modul project already uses
+//   GMAIL_USER, GMAIL_APP_PASSWORD               or a Google Workspace mailbox with an app password (smtp.gmail.com)
+// The SMTP_* settings win when both are set. Mail is sent from SMTP_USER / GMAIL_USER.
 // Tests and the local dev server set globalThis.__modulMailer to a stand-in, so nothing is ever really sent.
 
 let transport = null;
 
-export const mailConfigured = () => Boolean(globalThis.__modulMailer || (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD));
-export const senderAddress = () => process.env.GMAIL_USER || "info@modul-labs.com";
+const env = process.env;
+const smtpSet = () => Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+const gmailSet = () => Boolean(env.GMAIL_USER && env.GMAIL_APP_PASSWORD);
+export const mailConfigured = () => Boolean(globalThis.__modulMailer || smtpSet() || gmailSet());
+export const senderAddress = () => (smtpSet() ? env.SMTP_USER : env.GMAIL_USER) || "info@modul-labs.com";
 
 async function getTransport() {
   if (globalThis.__modulMailer) return globalThis.__modulMailer;
   if (!transport) {
     const { default: nodemailer } = await import("nodemailer");
-    transport = nodemailer.createTransport({
-      host: "smtp.gmail.com", port: 465, secure: true,
-      auth: { user: process.env.GMAIL_USER, pass: String(process.env.GMAIL_APP_PASSWORD).replace(/\s+/g, "") },
-      connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
-    });
+    const timeouts = { connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 };
+    if (smtpSet()) {
+      const port = Number(env.SMTP_PORT) || 587;
+      transport = nodemailer.createTransport({
+        host: env.SMTP_HOST.trim(), port, secure: port === 465,
+        auth: { user: env.SMTP_USER.trim(), pass: env.SMTP_PASS }, ...timeouts,
+      });
+    } else {
+      transport = nodemailer.createTransport({
+        host: "smtp.gmail.com", port: 465, secure: true,
+        auth: { user: env.GMAIL_USER, pass: String(env.GMAIL_APP_PASSWORD).replace(/\s+/g, "") }, ...timeouts,
+      });
+    }
   }
   return transport;
 }

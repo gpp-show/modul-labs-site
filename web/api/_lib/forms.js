@@ -69,7 +69,7 @@ export async function handleForm(req, res, kind, limit, build) {
   try { msg = build({ ...b, name, email }); }
   catch (e) { if (e instanceof BadRequest) return json(res, 400, { error: e.message }); throw e; }
 
-  if (!mailConfigured()) { await logSend({ form: kind, name, email, ok: false, error: "Sending isn't set up (GMAIL_USER / GMAIL_APP_PASSWORD)" }); return json(res, 503, { error: FAIL }); }
+  if (!mailConfigured()) { await logSend({ form: kind, name, email, ok: false, error: "Sending isn't set up (SMTP_* or GMAIL_* settings)" }); return json(res, 503, { error: FAIL }); }
 
   const s = await getSettings(), f = s.forms[kind];
   const fields = { ...msg.fields, name, email, first: safeFirstName(name) };

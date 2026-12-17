@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   try { b = await readJson(req, 4096); } catch { return json(res, 400, { error: "Something went wrong. Try again." }); }
   const kind = Object.hasOwn(FORMS, b.form) ? b.form : null;
   if (!kind) return json(res, 400, { error: "Pick a form to test." });
-  if (!mailConfigured()) return json(res, 503, { error: "Sending isn't set up yet: add GMAIL_USER and GMAIL_APP_PASSWORD in the Vercel project (see the setup guide)." });
+  if (!mailConfigured()) return json(res, 503, { error: "Sending isn't set up yet: add the SMTP_* (or GMAIL_*) settings in the Vercel project (see the setup guide)." });
 
   const s = await getSettings(), f = s.forms[kind];
   const sample = { name: "Test Person", first: "Test", email: "test@example.com", date: "Saturday 20 March 2027", location: "Auckland" };

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 process.env.MODUL_STORE = "memory";
 process.env.ADMIN_PASSWORD = "correct horse battery";
 delete process.env.GMAIL_USER; delete process.env.GMAIL_APP_PASSWORD;
+delete process.env.SMTP_HOST; delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
 delete process.env.KV_REST_API_URL; delete process.env.UPSTASH_REDIS_REST_URL;
 
 const api = (p) => import(new URL(`../web/api/${p}`, import.meta.url));
