@@ -438,7 +438,7 @@ async function buildPiece(p) {
 // rooms load one at a time: the first straight away, each next one in the background while the current one builds
 const rooms = {}, roomLoads = {};
 // the version in the address means an updated room list is never read from an old cached copy
-const ROOMS_VERSION = "2026-12-17a";
+const ROOMS_VERSION = "2026-12-17b";
 const roomData = fetch(`data/rooms.json?v=${ROOMS_VERSION}`).then((r) => r.json()).then((data) => {
   // a room the data doesn't have is left out of the rotation rather than showing an empty stage
   for (let i = ROOMS.length - 1; i >= 0; i--) if (!data[ROOMS[i].key]) ROOMS.splice(i, 1);
