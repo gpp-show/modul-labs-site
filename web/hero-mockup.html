@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul Hero Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #050506; --fg: #f2f2f0; --muted: #8a8a8f; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font-family: "Helvetica Now", Inter, sans-serif; }
+  .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
+  .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%;
+              opacity: 0; transition: opacity .9s ease; }
+  .hero > img.on { opacity: 1; }
+  .hero::after { content: ""; position: absolute; inset: 0;
+                 background: linear-gradient(90deg, rgba(5,5,6,.85) 0%, rgba(5,5,6,.35) 38%, rgba(5,5,6,0) 60%); }
+  nav { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
+        align-items: center; padding: 28px 48px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  nav img { height: 22px; width: 181px; }
+  nav a { color: var(--fg); text-decoration: none; margin-left: 32px; opacity: .8; }
+  .copy { position: absolute; z-index: 2; left: 48px; top: 50%; transform: translateY(-50%); max-width: 560px; }
+  .eyebrow { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+  h1 { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: clamp(64px, 9vw, 148px); line-height: .88; }
+  h1 .word { display: block; transition: opacity .4s, transform .4s; }
+  h1 .word.out { opacity: 0; transform: translateY(12px); }
+  p { margin-top: 24px; font-size: 17px; line-height: 1.5; color: #c9c9cc; max-width: 400px; }
+  .cta { display: inline-block; margin-top: 32px; padding: 14px 22px; border: 1px solid var(--fg); color: var(--fg);
+         text-decoration: none; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+  .dots { position: absolute; z-index: 2; left: 48px; bottom: 40px; display: flex; gap: 10px; }
+  .dots span { width: 28px; height: 2px; background: #444; }
+  .dots span.on { background: var(--fg); }
+  body.pov .hero > img { object-position: 50% 60%; }
+  body.pov .hero > img { object-position: 50% 30%; }
+  body.pov .hero::after { background: linear-gradient(0deg, rgba(5,5,6,.92) 0%, rgba(5,5,6,.55) 22%, rgba(5,5,6,0) 42%); }
+  body.pov .copy { top: auto; bottom: 72px; transform: none; max-width: none; right: 48px; display: grid;
+                   grid-template-columns: auto 1fr auto; column-gap: 56px; align-items: end; }
+  body.pov h1 { font-size: clamp(56px, 6.4vw, 112px); white-space: nowrap; }
+  body.pov h1 .word { display: inline; }
+  body.pov h1 .word + .word::before { content: " "; }
+  body.pov .eyebrow { grid-column: 1 / -1; }
+  body.pov p { margin: 0 0 8px; max-width: 360px; }
+  body.pov .cta { margin: 0 0 8px; }
+  .toggle { position: fixed; z-index: 5; right: 16px; bottom: 16px; display: flex; gap: 4px; background: #111; padding: 4px; }
+  .toggle button { background: none; border: 0; color: #888; font: 12px Inter, sans-serif; letter-spacing: .1em;
+                   text-transform: uppercase; padding: 8px 12px; cursor: pointer; }
+  .toggle button.on { background: #f2f2f0; color: #050506; }
+  @media (max-width: 700px) {
+    body.pov .copy { display: block; top: auto; bottom: 72px; right: 16px; }
+    body.pov h1 { white-space: normal; font-size: 64px; }
+    body.pov h1 .word { display: block; }
+    body.pov h1 .word + .word::before { content: none; }
+    body.pov p { margin-top: 16px; }
+    body.pov .cta { margin-top: 20px; }
+    body.pov .hero > img { object-position: 42% 20%; }
+    nav { padding: 20px 16px; } nav .links { display: none; }
+    .hero > img { object-position: 78% 50%; }
+    .hero::after { background: linear-gradient(0deg, rgba(5,5,6,.92) 0%, rgba(5,5,6,.5) 45%, rgba(5,5,6,0) 70%); }
+    .copy { left: 16px; right: 16px; top: auto; bottom: 72px; transform: none; }
+    .dots { left: 16px; bottom: 32px; }
+  }
+</style>
+</head>
+<body>
+<section class="hero">
+  <img src="renders/iso_Room_DressingRoom.png" class="on" alt="">
+  <img src="renders/iso_Room_MeetingSpace.png" alt="">
+  <img src="renders/iso_Room_EventWall.png" alt="">
+  <nav><img src="logo/White-Wordmark1.svg" alt="Modul"><div class="links"><a href="#">Work</a><a href="#">Build</a><a href="#">About</a><a href="#">Contact</a></div></nav>
+  <div class="copy">
+    <div class="eyebrow">Modular walls · Aotearoa</div>
+    <h1><span class="word">Your next</span><span class="word" id="room">dressing room</span></h1>
+    <p>One modular system. Any space you need, built fast, printed to brief, and reused show after show.</p>
+    <a class="cta" href="#">Build yours →</a>
+  </div>
+  <div class="dots"><span class="on"></span><span></span><span></span></div>
+</section>
+<div class="toggle"><button data-s="iso">Isometric</button><button data-s="pov">POV</button></div>
+<script>
+  const style = new URLSearchParams(location.search).get("style") || "iso";
+  document.body.classList.toggle("pov", style === "pov");
+  document.querySelectorAll(".hero > img").forEach(im => im.src = im.getAttribute("src").replace(/(iso|pov)_/, style + "_"));
+  document.querySelectorAll(".toggle button").forEach(b => {
+    b.classList.toggle("on", b.dataset.s === style);
+    b.onclick = () => location.search = "?style=" + b.dataset.s;
+  });
+  const rooms = ["dressing room", "meeting space", "event wall"];
+  const imgs = document.querySelectorAll(".hero > img"), dots = document.querySelectorAll(".dots span"), word = document.getElementById("room");
+  let i = 0;
+  setInterval(() => {
+    i = (i + 1) % rooms.length;
+    word.classList.add("out");
+    setTimeout(() => { word.textContent = rooms[i]; word.classList.remove("out"); }, 400);
+    imgs.forEach((im, k) => im.classList.toggle("on", k === i));
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+  }, 3500);
+</script>
+</body>
+</html>

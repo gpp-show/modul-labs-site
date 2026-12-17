@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Designer · Modul</title>
+<style>
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Light.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-DemiBold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
+  /* Try a layout: ready-made expo booth layouts in 3D, 2.4 m frames only, no stacking. A tool rail on the left
+     and the send panel sliding in from the right. Same palette and type as the home page. */
+  :root {
+    --bg: #0E0E0F; --panel: #151517; --fg: #EDEDEA; --soft: #D0D0CD; --muted: #A6A6A3; --line: rgba(237,237,234,.14);
+    --display: "BDO Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --body: "BDO Grotesk", "Helvetica Neue", Arial, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  /* type: the same five styles as the home page (big header, header, subheader, body, label) */
+  :root { --t-xl: clamp(2.5rem, 5.4vw, 6.5rem); --t-h: clamp(2.125rem, 4.1vw, 4.875rem); --t-sub: clamp(1.25rem, 2vw, 2.25rem);
+          --t-body: 1.0625rem; --t-label: 0.875rem; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: var(--t-body); line-height: 1.45; }
+  .bk, .bar .logo span, .group h2, .part, .layout, .layout small, .tool, .scope, .readout, .field span { font-size: var(--t-label); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 1.5px solid var(--fg); outline-offset: 2px; }
+  .display { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: -.05em; line-height: .88; }
+
+  /* bracket button, as on the home page */
+  .bk { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; white-space: nowrap; }
+  .bk::before, .bk::after { content: ""; position: absolute; width: 11px; height: 11px; border: 0 solid currentColor; transition: width .25s, height .25s; }
+  .bk::before { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
+  .bk::after { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
+  .bk:hover::before, .bk:hover::after, .bk:focus-visible::before, .bk:focus-visible::after { width: 100%; height: 100%; }
+  .bk.fill { background: var(--fg); color: var(--bg); }
+
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
+           background: radial-gradient(ellipse 80% 70% at 55% 55%, #5a5a60 0%, #3e3e43 45%, #232326 80%, #18181a 100%); }
+
+  /* top bar */
+  .bar { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
+         padding: 18px 28px; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .bar .logo { display: flex; align-items: center; gap: 14px; }
+  .bar .logo img { height: 15px; width: auto; }
+  .bar .logo span { color: var(--muted); padding-left: 14px; border-left: 1px solid var(--line); }
+
+  /* tool rail */
+  .rail { position: fixed; z-index: 4; top: 76px; left: 28px; bottom: 28px; width: 324px;   /* wide enough for the caps labels in three columns */ display: flex; flex-direction: column; gap: 22px;
+          overflow-y: auto; padding-right: 4px; }
+  .group h2 { color: var(--muted); margin-bottom: 8px; }
+  .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .part { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px; background: var(--panel); border: 1px solid var(--line); color: var(--soft); transition: border-color .2s; }
+  .part, .layout, .tool { overflow-wrap: anywhere; text-align: center; min-width: 0; }
+  .part:hover { border-color: var(--fg); color: var(--fg); }
+  .extras .part svg { height: 34px; }
+  .part svg { height: 46px; width: auto; stroke: currentColor; fill: none; stroke-width: 1.4; }
+  .layouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .layout { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 9px; background: var(--panel); border: 1px solid var(--line); color: var(--soft); line-height: 1.25; text-align: center; transition: border-color .2s; }
+  .layout:hover { border-color: var(--fg); color: var(--fg); }
+  .layout[aria-pressed="true"] { border-color: var(--fg); color: var(--fg); }
+  .layout svg { width: 100%; height: 30px; fill: none; }
+  .layout svg .floor { stroke: var(--line); stroke-dasharray: 2 2; stroke-width: 1; }
+  .layout svg .wall { stroke: currentColor; stroke-width: 2.6; stroke-linecap: square; }
+  .layout small { display: block; color: var(--muted); }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tool { padding: 10px 4px; background: var(--panel); border: 1px solid var(--line); color: var(--soft); }
+  .tool:hover:not(:disabled) { border-color: var(--fg); color: var(--fg); }
+  .tool:disabled { opacity: .35; cursor: default; }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .sw { aspect-ratio: 1; border: 1px solid var(--line); background-size: cover; background-position: center; position: relative; }
+  .sw[aria-pressed="true"] { outline: 1.5px solid var(--fg); outline-offset: 2px; }
+  .sw:disabled { opacity: .35; cursor: default; }
+  .upload { display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--muted); }
+  .scope { display: flex; gap: 16px; margin-top: 10px; color: var(--soft); }
+  .scope label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .scope input { accent-color: var(--fg); }
+  .hint { font-size: var(--t-body); color: var(--muted); line-height: 1.45; }
+  .hint kbd { font: inherit; color: var(--soft); border: 1px solid var(--line); padding: 0 5px; }
+
+  /* readout, bottom right */
+  .readout { position: fixed; z-index: 4; right: 28px; bottom: 28px; display: flex; gap: 28px; color: var(--muted); text-align: right; }
+  .readout b { display: block; font-size: var(--t-sub); font-weight: 300; letter-spacing: -.01em; text-transform: none; line-height: 1.1; color: var(--fg); margin-bottom: 4px; }
+
+  .empty { position: fixed; z-index: 3; left: 50%; top: 50%; transform: translate(-30%, -50%); text-align: center; pointer-events: none; transition: opacity .4s; }
+  .empty h1 { font-size: var(--t-xl); }
+  .empty p { color: var(--soft); margin-top: 12px; }
+  .empty[hidden] { display: block; opacity: 0; }
+
+  /* send panel */
+  .send { position: fixed; z-index: 6; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--panel); border-left: 1px solid var(--line);
+          padding: 28px; overflow-y: auto; transform: translateX(100%); transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  .send.open { transform: none; }
+  .send .x { position: absolute; top: 18px; right: 20px; font-size: 22px; color: var(--muted); }
+  .send h2 { font-size: var(--t-h); margin: 8px 0 14px; }
+  .send .shot { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--line); background: var(--bg); }
+  .send ul { list-style: none; margin: 14px 0 4px; font-size: var(--t-body); color: var(--soft); }
+  .send li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .field { display: block; border-bottom: 1px solid rgba(237,237,234,.3); padding: 12px 0 6px; }
+  .field span { display: block; color: var(--muted); }
+  .field input, .field textarea { width: 100%; background: none; border: 0; color: var(--fg); font: inherit; font-size: var(--t-body); padding: 3px 0; resize: vertical; }
+  .field input:focus, .field textarea:focus { outline: none; }
+  .field:focus-within { border-color: var(--fg); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .field input::placeholder { color: rgba(237,237,234,.35); }
+  /* event date: a calendar drop-down in the page (the browser's own picker won't open from a click when embedded) */
+  .field.date { position: relative; }
+  .date-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 0; font-size: var(--t-body); text-align: left; color: rgba(237,237,234,.35); }
+  .date-btn.set { color: var(--fg); }
+  .date-btn span { display: inline; font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }   /* not the field caption style */
+  .date-btn svg { flex: none; color: var(--muted); transition: color .2s; }
+  .date-btn:hover svg, .date-btn[aria-expanded="true"] svg { color: var(--fg); }
+  .date-btn:focus-visible { outline: none; }
+  .field.date:has(.date-btn[aria-expanded="true"]) { border-color: var(--fg); }
+  .cal { position: absolute; z-index: 8; left: 0; top: calc(100% + 8px); width: 284px; padding: 14px; background: #1d1d20; border: 1px solid rgba(237,237,234,.2);
+         box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .cal-head b { font-size: var(--t-label); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+  .cal-nav { width: 32px; height: 32px; font-size: 22px; line-height: 1; color: var(--soft); }
+  .cal-nav:hover { color: var(--fg); background: rgba(237,237,234,.08); }
+  .cal-nav:disabled { opacity: .25; cursor: default; background: none; }
+  .cal-days, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-days i { font-style: normal; text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; }
+  .cal-grid button { aspect-ratio: 1; font-size: 14px; color: var(--soft); }
+  .cal-grid button:hover:not(:disabled) { background: rgba(237,237,234,.1); color: var(--fg); }
+  .cal-grid button.today { box-shadow: inset 0 0 0 1px rgba(237,237,234,.45); }
+  .cal-grid button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .cal-grid button:disabled { color: rgba(237,237,234,.2); cursor: default; }
+  .cal-grid button:focus-visible { outline: 1.5px solid var(--fg); outline-offset: -1.5px; }
+  @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+  .actions { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+  .status { margin-top: 14px; font-size: var(--t-body); color: var(--soft); min-height: 1.4em; }
+
+  /* in-page "are you sure" (browser confirm() is blocked when the page is embedded) */
+  .ask { position: fixed; z-index: 8; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px));
+         background: var(--panel); border: 1px solid var(--line); padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .ask[hidden] { display: none; }
+  .ask p { font-size: var(--t-body); color: var(--fg); }
+  .ask .actions { margin-top: 18px; }
+
+  @media (max-width: 760px) {
+    .bar { padding: 14px 16px; }
+    .bar .logo span { display: none; }
+    .rail { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 46vh; padding: 14px 16px 18px; background: rgba(14,14,15,.92); border-top: 1px solid var(--line); gap: 14px; }
+    .readout { top: 64px; bottom: auto; right: 16px; gap: 18px; }
+    .readout b { font-size: 1.25rem; }
+    .hint.keys { display: none; }
+    .empty { transform: translate(-50%, -110%); width: 90%; }
+  }
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* bots fill it in; people never see it */
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Your Modul layout in 3D. Drag a frame to move it; drag the floor to look around."></canvas>
+
+<header class="bar">
+  <a class="logo" href="./" id="home" aria-label="Back to Modul Labs"><img src="logo/White-Wordmark1.svg" alt="Modul"><span>Designer</span></a>
+  <button class="bk fill" id="open-send" type="button">Get a quote</button>
+</header>
+
+<aside class="rail" aria-label="Layout tools">
+  <div class="group">
+    <h2>Pick a layout</h2>
+    <div class="layouts">
+      <button class="layout" type="button" data-layout="back3" aria-pressed="false"><svg viewBox="0 0 44 28" aria-hidden="true"><rect class="floor" x="12" y="4" width="20" height="22"/><path class="wall" d="M12 4H32"/></svg>Back wall<small>3 m</small></button>
+      <button class="layout" type="button" data-layout="corner3" aria-pressed="false"><svg viewBox="0 0 44 28" aria-hidden="true"><rect class="floor" x="12" y="4" width="20" height="22"/><path class="wall" d="M12 4H32"/><path class="wall" d="M12 4V26"/></svg>Corner<small>3 × 3 m</small></button>
+      <button class="layout" type="button" data-layout="u3" aria-pressed="false"><svg viewBox="0 0 44 28" aria-hidden="true"><rect class="floor" x="12" y="4" width="20" height="22"/><path class="wall" d="M12 4H32"/><path class="wall" d="M12 4V26"/><path class="wall" d="M32 4V26"/></svg>Three sides<small>3 × 3 m</small></button>
+      <button class="layout" type="button" data-layout="back6" aria-pressed="false"><svg viewBox="0 0 44 28" aria-hidden="true"><rect class="floor" x="2" y="4" width="40" height="22"/><path class="wall" d="M2 4H42"/></svg>Back wall<small>6 m</small></button>
+      <button class="layout" type="button" data-layout="corner6" aria-pressed="false"><svg viewBox="0 0 44 28" aria-hidden="true"><rect class="floor" x="2" y="4" width="40" height="22"/><path class="wall" d="M2 4H42"/><path class="wall" d="M2 4V26"/></svg>Corner<small>6 × 3 m</small></button>
+      <button class="layout" type="button" data-layout="u6" aria-pressed="false"><svg viewBox="0 0 44 28" aria-hidden="true"><rect class="floor" x="2" y="4" width="40" height="22"/><path class="wall" d="M2 4H42"/><path class="wall" d="M2 4V26"/><path class="wall" d="M42 4V26"/></svg>Three sides<small>6 × 3 m</small></button>
+    </div>
+  </div>
+  <div class="group">
+    <h2>Add a frame <span style="opacity:.7">· all 2.4&nbsp;m high</span></h2>
+    <div class="parts">
+      <button class="part" type="button" data-add="1240"><svg viewBox="0 0 26 50"><rect x="1" y="1" width="24" height="48"/></svg>1.2&nbsp;m wide</button>
+      <button class="part" type="button" data-add="620"><svg viewBox="0 0 14 50"><rect x="1" y="1" width="12" height="48"/></svg>0.6&nbsp;m wide</button>
+      <button class="part" type="button" data-add="arch"><svg viewBox="0 0 26 50"><rect x="1" y="1" width="24" height="48"/><path d="M7 49V20a6 6 0 0 1 12 0v29"/></svg>Arch</button>
+    </div>
+  </div>
+  <div class="group">
+    <h2>Add extras</h2>
+    <div class="parts extras">
+      <button class="part" type="button" data-extra="tv"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="17"/><path d="M20 23v10M13 34h14"/></svg>TV</button>
+      <button class="part" type="button" data-extra="sofa"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 19v-6h24v6"/><path d="M5 19h30v9H5z"/><path d="M8 28v4M32 28v4"/></svg>Sofa</button>
+      <button class="part" type="button" data-extra="armchair"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 18v-6h16v6"/><path d="M9 18h22v9H9z"/><path d="M11 27v4M29 27v4"/></svg>Armchair</button>
+      <button class="part" type="button" data-extra="coffee"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="18" rx="14" ry="4"/><path d="M20 22v10M13 33h14"/></svg>Coffee table</button>
+      <button class="part" type="button" data-extra="counter"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h30v4H5zM7 16h26v18H7z"/></svg>Counter</button>
+      <button class="part" type="button" data-extra="shelf"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 4h20v32H10zM10 12h20M10 20h20M10 28h20"/></svg>Shelving</button>
+      <button class="part" type="button" data-extra="plant"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 26h12l-2 10h-8z"/><path d="M20 26V9M20 26c0-7-5-12-11-13M20 26c0-8 5-13 11-14M20 18c-3-3-6-4-9-4"/></svg>Plant</button>
+      <button class="part" type="button" data-extra="lectern"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9h16l-2 6H14z"/><path d="M17 15h6v19h-6zM12 34h16"/></svg>Lectern</button>
+      <button class="part" type="button" data-extra="stool"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 9h16M15 9l-3 25M25 9l3 25M14 22h12"/></svg>Bar stool</button>
+    </div>
+  </div>
+  <div class="group">
+    <h2 id="sel-h">Selected frame</h2>
+    <div class="tools">
+      <button class="tool" type="button" id="t-rotate" disabled>Rotate</button>
+      <button class="tool" type="button" id="t-dup" disabled>Duplicate</button>
+      <button class="tool" type="button" id="t-del" disabled>Delete</button>
+    </div>
+  </div>
+  <div class="group">
+    <h2>Skin</h2>
+    <div class="swatches" id="swatches"></div>
+    <div class="scope" role="radiogroup" aria-label="Apply skin to">
+      <label><input type="radio" name="scope" value="all" checked>Every frame</label>
+      <label><input type="radio" name="scope" value="one">This frame</label>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <p class="hint keys">Drag a frame or an extra to move it; frame ends snap together. Drag the floor to look around, scroll to zoom. <kbd>R</kbd> rotate, <kbd>D</kbd> duplicate, <kbd>Del</kbd> remove.</p>
+  <div class="group"><button class="tool" type="button" id="t-clear" style="width:100%">Clear everything</button></div>
+</aside>
+
+<div class="readout" aria-live="polite">
+  <div><b id="r-count">0</b>frames</div>
+  <div><b id="r-size">0 × 0</b>metres</div>
+</div>
+
+<div class="empty" id="empty" hidden><h1 class="display">Designer</h1><p>Pick a booth layout to start, or add a frame. Every frame is 2.4&nbsp;m high and clips straight&nbsp;on.</p></div>
+
+<div class="ask" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg" hidden>
+  <p id="ask-msg"></p>
+  <div class="actions"><button class="bk fill" type="button" id="ask-yes">Yes</button><button class="bk" type="button" id="ask-no">Cancel</button></div>
+</div>
+
+<section class="send" id="send" aria-label="Send your layout to Modul" aria-hidden="true">
+  <button class="x" type="button" id="close-send" aria-label="Close">×</button>
+  <h2 class="display">Get a quote</h2>
+  <img class="shot" id="shot" alt="Picture of your layout">
+  <ul id="parts-list"></ul>
+  <form id="send-form" novalidate>
+    <label class="field"><span>Name</span><input id="s-name" autocomplete="name" required></label>
+    <label class="field"><span>Email</span><input id="s-email" type="email" autocomplete="email" required></label>
+    <div class="row2">
+      <div class="field date" id="date-field"><span id="s-date-cap">Event date</span>
+        <button type="button" class="date-btn" id="s-date-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="cal" aria-describedby="s-date-cap">
+          <span id="s-date-label">Pick a date</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="11.5" stroke="currentColor" stroke-width="1.3"/><path d="M1.75 6.25h12.5M5 1v3.5M11 1v3.5" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <input type="hidden" id="s-date">
+        <div class="cal" id="cal" role="dialog" aria-label="Choose your event date" hidden>
+          <div class="cal-head"><button type="button" class="cal-nav" data-step="-1" aria-label="Previous month">&lsaquo;</button><b id="cal-month" aria-live="polite"></b><button type="button" class="cal-nav" data-step="1" aria-label="Next month">&rsaquo;</button></div>
+          <div class="cal-days" aria-hidden="true"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+      </div>
+      <label class="field"><span>Location</span><input id="s-where" autocomplete="address-level2" placeholder="City or venue"></label>
+    </div>
+    <label class="field"><span>Anything else</span><textarea id="s-notes" rows="3"></textarea></label>
+    <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="actions"><button class="bk fill" type="submit">Send layout</button><button class="bk" type="button" id="download">Download picture</button></div>
+    <p class="status" id="s-status" role="status"></p>
+    <p class="hint" style="margin-top:14px">We only use your details and artwork to reply and quote. See our <a href="privacy.html" style="text-decoration:underline">privacy policy</a>.</p>
+  </form>
+</section>
+
+<script src="js/datepick.js"></script>
+<script type="module" src="js/layouts.js?v=2026-12-17a"></script>
+</body>
+</html>

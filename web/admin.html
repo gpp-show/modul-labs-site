@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Modul Labs</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Light.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-DemiBold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root {
+    --bg: #0E0E0F; --panel: #18181A; --fg: #EDEDEA; --soft: #D0D0CD; --muted: #A6A6A3; --line: rgba(237,237,234,.16);
+    --green: #3DBE7E; --red: #E8735E;
+    --display: "BDO Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --body: "BDO Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --gut: max(20px, min(48px, 5vw));
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; }
+  .display { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: -.01em; line-height: .95; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px var(--gut); border-bottom: 1px solid var(--line); }
+  header .brand { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  header img { width: 112px; height: auto; display: block; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px var(--gut) 120px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); margin: 0 0 10px; }
+  h2 { font-size: 28px; margin: 0 0 4px; }
+  p.lede { color: var(--soft); margin: 0 0 32px; max-width: 60ch; }
+  .muted { color: var(--muted); }
+  [hidden] { display: none !important; }
+
+  /* buttons: the site's bracket-corner style */
+  .bk { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; font: 500 15px var(--body); white-space: nowrap; background: none; border: 0; color: var(--fg); cursor: pointer; }
+  .bk::before, .bk::after { content: ""; position: absolute; width: 11px; height: 11px; border: 0 solid currentColor; transition: width .2s, height .2s; }
+  .bk::before { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
+  .bk::after { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
+  .bk:hover::before, .bk:hover::after { width: 100%; height: 100%; }
+  .bk.fill { background: var(--fg); color: var(--bg); }
+  .bk.fill::before, .bk.fill::after { display: none; }
+  .bk.fill:hover { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
+  .bk:disabled { opacity: .5; cursor: default; }
+  .bk:focus-visible, input:focus-visible, textarea:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 3px; }
+
+  /* fields */
+  label.field { display: block; margin: 0 0 18px; }
+  label.field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  input[type=text], input[type=password], textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--fg);
+    font: 16px/1.45 var(--body); padding: 8px 0; border-radius: 0; resize: vertical; }
+  textarea { border: 1px solid var(--line); padding: 10px 12px; }
+  input:focus, textarea:focus { border-color: var(--fg); outline: none; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .err { font-size: 13px; color: var(--red); margin-top: 6px; }
+  .bad input, .bad textarea { border-color: var(--red); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: rgba(237,237,234,.08); padding: 1px 5px; }
+
+  /* sign in */
+  .signin { max-width: 380px; margin: 10vh auto 0; }
+  .signin .bk { margin-top: 6px; }
+  .status { min-height: 1.5em; margin-top: 12px; color: var(--soft); }
+  .status.bad { color: var(--red); }
+  .status.good { color: var(--green); }
+
+  /* setup checks */
+  .setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 40px; }
+  .check { border: 1px solid var(--line); padding: 14px 16px; }
+  .check b { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .check b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: none; }
+  .check.ok b::before { background: var(--green); }
+  .check p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+  /* the two forms */
+  .card { border-top: 1px solid var(--line); padding: 32px 0 12px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+  .toggle { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; cursor: pointer; font-weight: 500; }
+  .toggle input { width: 18px; height: 18px; accent-color: var(--fg); margin: 0; }
+  .reply { border-left: 2px solid var(--line); padding-left: 18px; margin-bottom: 18px; }
+  .reply.off { opacity: .45; }
+
+  /* save bar */
+  .savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: rgba(14,14,15,.96); border-top: 1px solid var(--line);
+    padding: 14px var(--gut) calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .savebar .status { margin: 0; }
+
+  /* recent sends */
+  .log { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .log th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+  .log td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .log .ok { color: var(--green); } .log .no { color: var(--red); }
+  .tablewrap { overflow-x: auto; }
+
+  @media (max-width: 720px) {
+    .grid3 { grid-template-columns: minmax(0, 1fr); }
+    .log th:nth-child(4), .log td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="logo/White-Wordmark1.svg" alt="Modul"><span>Admin</span></div>
+  <button class="bk" type="button" id="signout" hidden>Sign out</button>
+</header>
+
+<main>
+  <p id="boot" class="muted">Loading…</p>
+
+  <!-- no password set on the server yet -->
+  <section id="nopass" hidden>
+    <h1 class="display">Not set up yet</h1>
+    <p class="lede">The admin password hasn't been set. In the Vercel project, add an environment variable called <code>ADMIN_PASSWORD</code>, redeploy, then come back here. The setup guide in the site package has the steps.</p>
+  </section>
+
+  <!-- sign in -->
+  <section id="signin" class="signin" hidden>
+    <h1 class="display">Sign in</h1>
+    <p class="lede">Choose who gets the website's enquiries.</p>
+    <form id="login-form">
+      <label class="field"><span>Password</span><input type="password" id="password" autocomplete="current-password" required></label>
+      <button class="bk fill" type="submit">Sign in</button>
+      <p class="status" id="login-status" role="status"></p>
+    </form>
+  </section>
+
+  <!-- settings -->
+  <section id="app" hidden>
+    <h1 class="display">Form emails</h1>
+    <p class="lede">Who gets the emails when someone sends the enquiry form or a layout from the Designer, and what the person gets back.</p>
+
+    <div class="setup" id="setup"></div>
+
+    <form id="settings-form" novalidate>
+      <label class="field" data-key="fromName"><span>Sender name</span><input type="text" id="fromName" maxlength="60">
+        <div class="hint">Shown as who the email is from. It's always sent from <span id="sender">info@modul-labs.com</span>.</div></label>
+      <div id="cards"></div>
+    </form>
+
+    <div class="card">
+      <div class="card-head"><div><h2 class="display">Recent sends</h2><p class="muted" style="margin:0">The last 100, newest first. Names and emails only; the messages themselves are in the inbox.</p></div>
+        <button class="bk" type="button" id="refresh">Refresh</button></div>
+      <div class="tablewrap"><table class="log"><thead><tr><th>When</th><th>Form</th><th>From</th><th>Sent to</th><th>Result</th></tr></thead><tbody id="log"></tbody></table></div>
+      <p class="muted" id="log-empty" hidden>Nothing sent yet.</p>
+    </div>
+  </section>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <p class="status" id="save-status" role="status">All changes saved.</p>
+  <button class="bk fill" type="button" id="save">Save changes</button>
+</div>
+
+<template id="card-tpl">
+  <div class="card">
+    <div class="card-head">
+      <div><h2 class="display" data-title></h2><p class="muted" style="margin:0" data-blurb></p></div>
+      <button class="bk" type="button" data-test>Send a test email</button>
+    </div>
+    <div class="grid3">
+      <label class="field" data-key="to"><span>Send to</span><textarea rows="3" data-f="to" spellcheck="false" placeholder="one address per line"></textarea></label>
+      <label class="field" data-key="cc"><span>CC</span><textarea rows="3" data-f="cc" spellcheck="false" placeholder="optional"></textarea></label>
+      <label class="field" data-key="bcc"><span>BCC</span><textarea rows="3" data-f="bcc" spellcheck="false" placeholder="optional"></textarea></label>
+    </div>
+    <label class="field" data-key="subject"><span>Subject</span><input type="text" data-f="subject" maxlength="150">
+      <div class="hint">Fills in <code>{name}</code>, <code>{email}</code>, <code>{date}</code> and <code>{location}</code> from what they sent.</div></label>
+    <label class="toggle"><input type="checkbox" data-f="autoReply.on"> Send them an automatic reply</label>
+    <div class="reply" data-reply>
+      <label class="field" data-key="autoReply.subject"><span>Reply subject</span><input type="text" data-f="autoReply.subject" maxlength="150"></label>
+      <label class="field" data-key="autoReply.body"><span>Reply message</span><textarea rows="7" data-f="autoReply.body" maxlength="4000"></textarea>
+        <div class="hint"><code>{first}</code> becomes their first name. Nothing else they typed goes into the reply, so it can't be used to send messages to other people.</div></label>
+    </div>
+    <p class="status" data-test-status role="status"></p>
+  </div>
+</template>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const BLURB = { enquiry: "Sent from the form at the bottom of the home page.", layout: "Sent from Get a quote on the Designer page. Comes with a picture of the layout, any artwork they added, and the layout file." };
+  let saved = null, forms = {}, dirty = false;
+
+  async function api(path, { method = "GET", body } = {}) {
+    const r = await fetch(`/api/admin/${path}`, { method, credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (r.status === 401 && path !== "login") { show("signin"); throw Object.assign(new Error(j.error || "Signed out."), { quiet: true }); }
+    if (!r.ok) throw Object.assign(new Error(j.error || `Something went wrong (${r.status}).`), { data: j });
+    return j;
+  }
+  function show(view) {
+    for (const id of ["boot", "nopass", "signin", "app"]) $(id).hidden = id !== view;
+    $("signout").hidden = $("savebar").hidden = view !== "app";
+    if (view === "signin") setTimeout(() => $("password").focus(), 50);
+  }
+  const say = (el, text, kind = "") => { el.textContent = text; el.className = `status ${kind}`.trim(); };
+
+  // ---------- start ----------
+  async function boot() {
+    let s;
+    try { s = await api("status"); }
+    catch (e) { if (!e.quiet) { $("boot").textContent = "Couldn't reach the server. This page only works on the live site (or the local dev server)."; } return; }
+    if (!s.passwordSet) return show("nopass");
+    if (!s.signedIn) return show("signin");
+    await load(s);
+  }
+  async function load(status) {
+    const s = status || await api("status");
+    const { settings, forms: f } = await api("settings");
+    saved = settings; forms = f;
+    renderSetup(s.setup); renderForm(settings); renderLog(s.log || []);
+    show("app"); markDirty(false);
+  }
+
+  // ---------- sign in / out ----------
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    say($("login-status"), "Signing in…");
+    try { await api("login", { method: "POST", body: { password: $("password").value } }); $("password").value = ""; say($("login-status"), ""); await load(); }
+    catch (err) { say($("login-status"), err.message, "bad"); }
+  });
+  $("signout").addEventListener("click", async () => {
+    if (dirty && !confirm("Sign out without saving your changes?")) return;
+    try { await api("logout", { method: "POST", body: {} }); } catch {}
+    show("signin");
+  });
+
+  // ---------- what's set up ----------
+  function renderSetup(setup) {
+    $("sender").textContent = setup.sender;
+    const items = [
+      [setup.mail, "Sending", setup.mail ? `Emails go out from ${setup.sender} through Gmail.` : "Not set up: add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel. Until then, forms show an error and nothing is sent."],
+      [setup.storage, "Settings storage", setup.storage ? "Connected. Changes here are saved." : "Not connected: add Upstash for Redis in Vercel. Until then the forms send to info@modul-labs.com and changes here can't be saved."],
+    ];
+    $("setup").replaceChildren(...items.map(([ok, title, text]) => {
+      const d = document.createElement("div"); d.className = `check${ok ? " ok" : ""}`;
+      const b = document.createElement("b"); b.textContent = title;
+      const p = document.createElement("p"); p.textContent = text;
+      d.append(b, p); return d;
+    }));
+  }
+
+  // ---------- the settings form ----------
+  const get = (o, path) => path.split(".").reduce((v, k) => v?.[k], o);
+  function renderForm(s) {
+    $("fromName").value = s.fromName;
+    $("cards").replaceChildren(...Object.entries(forms).map(([key, title]) => {
+      const card = $("card-tpl").content.firstElementChild.cloneNode(true);
+      card.dataset.form = key;
+      card.querySelector("[data-title]").textContent = title;
+      card.querySelector("[data-blurb]").textContent = BLURB[key] || "";
+      for (const el of card.querySelectorAll("[data-f]")) {
+        const v = get(s.forms[key], el.dataset.f);
+        if (el.type === "checkbox") el.checked = Boolean(v); else el.value = Array.isArray(v) ? v.join("\n") : (v ?? "");
+      }
+      const sync = () => card.querySelector("[data-reply]").classList.toggle("off", !card.querySelector('[data-f="autoReply.on"]').checked);
+      card.querySelector('[data-f="autoReply.on"]').addEventListener("change", sync); sync();
+      card.querySelector("[data-test]").addEventListener("click", () => sendTest(key, card));
+      return card;
+    }));
+    clearErrors();
+  }
+  function collect() {
+    const out = { fromName: $("fromName").value, forms: {} };
+    for (const card of $("cards").children) {
+      const f = { autoReply: {} };
+      for (const el of card.querySelectorAll("[data-f]")) {
+        const [a, b] = el.dataset.f.split(".");
+        const v = el.type === "checkbox" ? el.checked : ["to", "cc", "bcc"].includes(a) ? el.value.split(/[\s,;]+/).filter(Boolean) : el.value;
+        if (b) f[a][b] = v; else f[a] = v;
+      }
+      out.forms[card.dataset.form] = f;
+    }
+    return out;
+  }
+  function clearErrors() {
+    document.querySelectorAll(".field.bad").forEach((f) => f.classList.remove("bad"));
+    document.querySelectorAll(".err").forEach((e) => e.remove());
+  }
+  function showErrors(errors) {
+    clearErrors();
+    let first = null;
+    for (const [path, msg] of Object.entries(errors)) {
+      const m = /^forms\.(\w+)\.(.+)$/.exec(path);
+      const field = m ? $("cards").querySelector(`[data-form="${m[1]}"] [data-key="${m[2]}"]`) : document.querySelector(`[data-key="${path}"]`);
+      if (!field) continue;
+      field.classList.add("bad");
+      const e = document.createElement("div"); e.className = "err"; e.textContent = msg; field.append(e);
+      first ||= field;
+    }
+    first?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  function markDirty(on) {
+    dirty = on;
+    $("save").disabled = !on;
+    say($("save-status"), on ? "You have unsaved changes." : "All changes saved.", on ? "" : "good");
+  }
+  $("settings-form").addEventListener("input", () => markDirty(true));
+  $("settings-form").addEventListener("change", () => markDirty(true));
+  $("save").addEventListener("click", async () => {
+    $("save").disabled = true; say($("save-status"), "Saving…");
+    try {
+      const r = await api("settings", { method: "PUT", body: { settings: collect() } });
+      saved = r.settings; renderForm(saved); markDirty(false);
+    } catch (e) {
+      if (e.data?.errors) showErrors(e.data.errors);
+      say($("save-status"), e.message, "bad"); $("save").disabled = false;
+    }
+  });
+  addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  async function sendTest(key, card) {
+    const st = card.querySelector("[data-test-status]");
+    if (dirty) return say(st, "Save your changes first: the test uses the saved settings.", "bad");
+    say(st, "Sending a test…");
+    try { const r = await api("test", { method: "POST", body: { form: key } }); say(st, `Test sent to ${r.to.join(", ")}. Check the inbox (and spam, the first time).`, "good"); }
+    catch (e) { say(st, e.message, "bad"); }
+    refreshLog();
+  }
+
+  // ---------- recent sends ----------
+  const when = (iso) => new Date(iso).toLocaleString("en-NZ", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  function renderLog(log) {
+    $("log-empty").hidden = log.length > 0;
+    $("log").replaceChildren(...log.map((e) => {
+      const tr = document.createElement("tr");
+      const cells = [when(e.at), (forms[e.form] || e.form) + (e.test ? " (test)" : ""), e.test ? "" : `${e.name} <${e.email}>`, (e.to || []).join(", "),
+        e.ok ? `Sent${e.autoReply ? (e.autoReply === "sent" ? ", auto-reply sent" : `, auto-reply ${e.autoReply}`) : ""}` : `Failed: ${e.error || "unknown"}`];
+      cells.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i === 4) td.className = e.ok ? "ok" : "no"; tr.append(td); });
+      return tr;
+    }));
+  }
+  async function refreshLog() { try { renderLog((await api("status")).log || []); } catch {} }
+  $("refresh").addEventListener("click", refreshLog);
+
+  boot();
+</script>
+</body>
+</html>

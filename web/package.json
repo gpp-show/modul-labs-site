@@ -1,0 +1,14 @@
+{
+  "name": "modul-labs-site",
+  "private": true,
+  "type": "module",
+  "description": "Modul Labs website: static pages plus Vercel functions in api/ that email the form enquiries and serve the admin page's settings.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test ../tests/*.test.mjs",
+    "dev": "node ../scripts/dev_server.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

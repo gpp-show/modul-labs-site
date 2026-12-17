@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modul Labs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- start the hero's downloads at once and side by side, instead of each waiting for the one before
+     (the models are the first room's: photo backdrop, see data/rooms.json) -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="js/hero.js">
+<link rel="modulepreload" href="js/props.js?v=2026-12-17b">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/geometries/RoundedBoxGeometry.js/+esm">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lights/RectAreaLightUniformsLib.js/+esm">
+<link rel="preload" href="data/rooms.json?v=2026-12-17a" as="fetch" crossorigin>
+<link rel="preload" href="models/modul_parts_1240x2480.glb.json" as="fetch" crossorigin>
+<link rel="preload" href="models/modul_skin_1240x2480.glb.json" as="fetch" crossorigin>
+<link rel="preload" href="models/PH_potted_plant_02.glb.json" as="fetch" crossorigin>
+<link rel="preload" href="skins/skin_logo_wall.webp" as="image" crossorigin>
+<link rel="preload" href="logo/White-Wordmark1.svg" as="image">
+<link rel="preload" href="fonts/BDOGrotesk-DemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Light.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-Medium.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "BDO Grotesk"; src: url(fonts/BDOGrotesk-DemiBold.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
+  /* One long page: live 3D build up top, then ruled sections and staggered work spreads.
+     The Modul square (two L brackets) frames key moments. Single dark-grey look so the aluminium frames read. */
+  :root {
+    --bar: calc(4.75rem + env(safe-area-inset-top, 0px));   /* the menu bar's height (see .nav-bar) */
+    --green: #3DBE7E;
+    /* white on black throughout */
+    --bg: #0E0E0F; --panel: #18181A; --fg: #EDEDEA; --soft: #D0D0CD; --muted: #A6A6A3; --line: rgba(237,237,234,.16);
+    --page: #0E0E0F;
+    --display: "BDO Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --body: "BDO Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --gut: max(3rem, env(safe-area-inset-left, 0px));
+    --gut-r: max(3rem, env(safe-area-inset-right, 0px));
+    color-scheme: dark;
+    /* type: five styles and no others, after the GPP site. One typeface, BDO Grotesk.
+       Big header / Header: DemiBold caps set tight (.display). Subheader: Light, sentence case. Body: Regular.
+       Label: Medium caps, spaced, for the menu, buttons and small captions. */
+    --t-xl: clamp(2.5rem, 5.4vw, 6.5rem);       /* big header: the hero, the statement, Our work's titles */
+    --t-h: clamp(2.125rem, 4.1vw, 4.875rem);    /* header: every section heading */
+    --t-sub: clamp(1.25rem, 2vw, 2.25rem);      /* subheader: the Light lines under headings, the Add-ons options */
+    --t-body: 1.0625rem;                        /* body: every paragraph */
+    --t-label: 0.875rem;                        /* label: menu, buttons, captions */
+  }
+  /* sizes are in rem: 16px up to a 1920 x 1080 screen, then the whole page grows with the screen (by whichever of width
+     or height runs out first, so an ultrawide doesn't blow the type up past its height) */
+  html { font-size: max(16px, min(1vw, 1.7778vh) * .8333); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* clip, not hidden: sliding work titles can't widen the page, and the sticky hero still works */
+  html, body { overflow-x: clip; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: var(--t-body); line-height: 1.55;
+         /* always kern and use the fonts' ligatures; smoother light-on-dark rendering on Mac */
+         font-kerning: normal; font-feature-settings: "kern" 1, "liga" 1, "calt" 1; font-optical-sizing: auto;
+         text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  figure { margin: 0; }
+  .gutter { padding-left: var(--gut); padding-right: var(--gut-r); }
+  p, figcaption, legend, .lead { text-wrap: pretty; }
+  .lbl, .bk, .nav-links a, .how-steps b, .pillars h3, .discover, .field span, legend, .cdetails span, .fmeta span, .c-gpp, .c-legal, .wk-count, .story-count { font-size: var(--t-label); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+  .display { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: -.05em; line-height: .88; text-wrap: balance; }
+  /* big caps sit inside their side bearings; pull left-aligned headings back so they line up with the text below */
+  h2.display, .ftag { margin-left: -.03em; }
+  .label { display: inline-flex; align-items: center; gap: 0.625rem; font-size: 0.875rem; color: var(--muted); }
+  .label svg, .count svg { width: 0.9375rem; height: 0.625rem; fill: currentColor; flex: none; }
+  :focus-visible { outline: 1.5px solid var(--fg); outline-offset: 0.1875rem; }
+
+  /* bracket button: the two corners of the Modul mark */
+  .bk { position: relative; display: inline-flex; align-items: center; padding: 0.8125rem 1.25rem; white-space: nowrap; background: none; border: 0; color: var(--fg); font-family: var(--body); cursor: pointer; }
+  .bk::before, .bk::after { content: ""; position: absolute; width: 0.75rem; height: 0.75rem; border: 0 solid currentColor; transition: width .25s, height .25s; }
+  .bk::before { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; }
+  .bk::after { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
+  .bk:hover::before, .bk:hover::after, .bk:focus-visible::before, .bk:focus-visible::after { width: 100%; height: 100%; }
+  .bk.fill { background: var(--fg); color: var(--bg); }
+  .bk.fill::before, .bk.fill::after { display: none; }
+
+  /* no menu bar: only the "Try a layout" button, pinned top right. The header has no height,
+     so --nav-h is 0 and every pinned screen runs full height under it. */
+  .nav { position: fixed; z-index: 20; top: 0; right: 0; height: 0; }
+  /* the logo and the links share the bar's middle line: --bar-mid is half the bar's height */
+  :root { --bar-mid: 2.375rem; }
+  .nav-row { position: absolute; top: calc(var(--bar-mid) + env(safe-area-inset-top, 0px)); translate: 0 -50%; right: var(--gut-r); display: flex; align-items: center; gap: clamp(1.25rem, 2.4vw, 2.25rem); }
+  .nav-links { display: flex; gap: clamp(1.125rem, 2vw, 2rem); }
+  .nav-links a { position: relative; white-space: nowrap; color: #EDEDEA; text-decoration: none; padding: 0.375rem 0;
+                 text-shadow: 0 1px 0.5rem rgba(0,0,0,.45); }
+  .nav-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+  .nav-links a:hover::after, .nav-links a:focus-visible::after { transform: scaleX(1); }
+  /* Designer: caps like the links, framed by the two L corners of the Modul mark; on hover the corners
+     grow into a full frame (the shared .bk behaviour). It colours itself from what is under it (see the script). */
+  .nav .nav-try { position: relative; padding: 0.4375rem 0.6875rem;
+                  color: #EDEDEA; text-shadow: 0 1px 0.5rem rgba(0,0,0,.45); transition: color .3s; }
+  .nav .nav-try::before, .nav .nav-try::after { width: 0.75rem; height: 0.75rem; }
+  .nav .nav-try::before { border-width: 2.5px 0 0 2.5px; }   /* heavier corners, tight to the word */
+  .nav .nav-try::after { border-width: 0 2.5px 2.5px 0; }
+  .nav .nav-try.on-light { color: #0E0E0F; text-shadow: none; }
+  .nav .nav-try:hover::before, .nav .nav-try:hover::after, .nav .nav-try:focus-visible::before, .nav .nav-try:focus-visible::after { width: 100%; height: 100%; }
+  .nav-links.on-light a { color: #0E0E0F; text-shadow: none; }
+  .nav-links a { transition: color .3s; }
+  img[data-fi="0"] { opacity: 0; }   /* a photo still loading stays hidden, then fades in (see the script) */
+
+  /* dark zones: the 3D scenes sit in a dark studio, so they carry the dark palette */
+  .hero, .what { --bg: #0E0E0F; --panel: #18181A; --fg: #EDEDEA; --soft: #D0D0CD; --muted: #A6A6A3; --line: rgba(237,237,234,.16);
+                 color: var(--fg); color-scheme: dark; }
+  /* header logo, pinned top left; a white mark with difference blending reads on dark and light alike */
+  .nav-logo { position: fixed; z-index: 20; top: calc(var(--bar-mid) + env(safe-area-inset-top, 0px)); translate: 0 -50%; left: var(--gut);
+              mix-blend-mode: difference; line-height: 0; }
+  .nav-logo img { width: clamp(7.375rem, 10vw, 9.375rem); height: auto; }
+  @media (max-width: 900px) { .nav-logo img { width: 6.75rem; } }
+  @media (max-width: 640px) { .nav-logo img { width: 8rem; } }   /* phones: a bigger mark, matching the bigger menu button */
+  /* once past the hero, a dark bar fades in behind the logo and button so page text never runs through them */
+  .nav-bar { position: fixed; z-index: 19; top: 0; left: 0; right: 0; height: calc(4.75rem + env(safe-area-inset-top, 0px)); pointer-events: none;
+             background: rgba(14,14,15,.94);   /* solid, not blurred: a blur over the live 3D re-renders every frame while scrolling */
+             border-bottom: 1px solid rgba(237,237,234,.08); opacity: 0; transition: opacity .35s ease; }
+  html.scrolled .nav-bar { opacity: 1; }
+  @media (max-width: 900px) { .nav-bar { height: calc(4.125rem + env(safe-area-inset-top, 0px)); } }
+  /* hero */
+  /* the Modul area is lifted out of the dark page by a soft pool of light */
+  /* the hero stays put and the page scrolls up over it like a sheet, while the camera pushes in */
+  .hero-pin { --push: 0; display: contents; }
+  .hero-pin .hero { position: sticky; top: 0; z-index: 0; }
+  main > section.block { position: relative; z-index: 1; background: var(--bg); }
+  /* sections stack (as on the GPP site): each one stays put once it fills the screen (a taller one once its bottom
+     reaches the bottom of the screen; --stick is set by script) and the next slides up over it with a soft shadow */
+  main > section.block, main > section.what { position: sticky; top: var(--stick, 0px); }
+  /* the soft shadow along the top of each section as it slides over the one before: a gradient strip (a blurred
+     box-shadow this size was slow to redraw while scrolling in Safari) */
+  main > section { box-shadow: 0 -1px 0 rgba(237,237,234,.07); }
+  main > section::before { content: ""; position: absolute; left: 0; right: 0; top: -70px; height: 4.375rem; pointer-events: none;
+                           background: linear-gradient(to top, rgba(0,0,0,.5), rgba(0,0,0,.18) 45%, rgba(0,0,0,0)); }
+  @media (prefers-reduced-motion: reduce) { main > section.block, main > section.what { position: relative; top: auto; } }
+    /* the page scrolls freely: nothing snaps */
+  html { scroll-padding-top: var(--nav-h, 4.5625rem); }
+  /* every section fills at least one screen */
+  main > section.block { min-height: 100svh; }
+  main > section.block.fit { min-height: 0; }
+  /* section stops land with the heading 3rem under the menu bar (the section's top padding is 8rem) */
+  .stop-sec { scroll-margin-top: -80px; }
+  .hero-stop { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+  .stack-mark { display: block; height: 0; }
+  /* the page moves a block at a time: see the script "One scroll, one block" */
+  /* touch screens: snapping to the same stops as the glide (markers placed by script, as pinned sections move) */
+  html.snap-blocks { scroll-snap-type: y mandatory; }
+  .block-stops { position: absolute; top: 0; left: 0; width: 1px; height: 0; pointer-events: none; }
+  .block-stops i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .hero-pin .headline { opacity: max(0, calc(1 - var(--push) * 1.6)); }
+  .hero-pin .headline h1 { transform: scale(calc(1 + var(--push) * .12)); }
+  .hero-pin .foot { opacity: calc(1 - var(--push)); }
+  .hero { position: relative; height: 100svh; min-height: 38.75rem; overflow: hidden;
+          background: radial-gradient(ellipse 80% 72% at 50% 56%, #5a5a60 0%, #3e3e43 45%, #232326 78%, var(--bg) 100%); }
+  #stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 14%; pointer-events: none; z-index: 1;
+                 background: linear-gradient(180deg, rgba(14,14,15,0) 0%, var(--bg) 100%); }
+  /* the headline sits in a band at the top; js/hero.js frames each room in the space below it, so wall logos stay clear */
+  .headline h1, .hero .foot { transition: opacity .9s ease; }
+  html:not(.hero-in) .headline h1, html:not(.hero-in) .hero .foot { opacity: 0; }
+  .headline { position: absolute; z-index: 2; isolation: isolate; left: 0; right: 0; top: calc(clamp(4.5rem, 9vh, 6.5rem) + env(safe-area-inset-top, 0px)); display: flex; justify-content: center; pointer-events: none; padding-inline: 1rem; }
+  .headline h1 { position: relative; text-align: center; font-size: var(--t-xl); text-shadow: 0 2px 1.5rem rgba(8,8,9,.5); }
+  /* a soft dark pool behind the words so they sit cleanly on busy prints; fades out with no hard edge */
+  .headline h1::before { content: ""; position: absolute; z-index: -1; inset: -38% -16%;
+                         background: radial-gradient(ellipse at center, rgba(8,8,9,.62) 0%, rgba(8,8,9,.35) 45%, rgba(8,8,9,0) 72%); }
+  /* (the hero used to be darkened here with filter: brightness(.88); it's built into its lighting now) */
+  /* a moody room darkens the backdrop behind it (--mood, 0 to 1, set by js/hero.js) */
+  .hero::before { content: ""; position: absolute; inset: 0; background: #050506; opacity: var(--mood, 0); pointer-events: none; }
+  .headline .fixed, .headline .typed { display: block; }
+  .headline .typed { min-height: .9em; white-space: nowrap; }
+  .caret { display: inline-block; width: .05em; height: .72em; margin-left: .06em; background: var(--fg); vertical-align: -.02em; animation: blink 1s steps(1) infinite; }
+  /* the typing heading's caret sits outside the text, placed by the script where the next letter will appear, so it
+     can never change the lines; after "for " it drops to the start of the next line with the word */
+  #impact-h { position: relative; font-size: min(var(--t-xl), 7.2cqi); }   /* the big header size on one line across the page, capped so it always fits */
+  .impact .head2 { container-type: inline-size; }
+  .type-caret { position: absolute; left: 0; top: 0; width: .05em; height: .72em; background: var(--fg); animation: blink 1s steps(1) infinite; pointer-events: none; }
+  .type-caret[hidden] { display: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hero .foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 2.25rem; display: flex; justify-content: center; }
+  /* scroll invitation: a label over a thin line with a light running down it */
+  .discover { display: flex; flex-direction: column; align-items: center; gap: 0.875rem; color: var(--soft); text-decoration: none;
+              transition: color .2s; }
+  .discover:hover { color: var(--fg); }
+  .discover i { position: relative; width: 1px; height: 2.25rem; background: var(--line); overflow: hidden; }
+  .discover i::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--fg); animation: drip 2.2s cubic-bezier(.6,0,.3,1) infinite; }
+  @keyframes drip { to { top: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .discover i::after { animation: none; top: 0; } }
+  .count { display: inline-flex; gap: 0.5rem; align-items: center; font-size: 0.875rem; color: var(--muted); margin-bottom: 0.5rem; font-variant-numeric: tabular-nums; }
+
+  /* sections */
+  section.block { padding-top: 8rem; }
+  .head2 { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 2.5rem; }
+  /* type scale: hero / spread / footer titles > section titles (h2) > lead > item titles (h3) > body > meta */
+  .head2 h2 { font-size: var(--t-h); }
+  .head2 p { color: var(--muted); max-width: 21.25rem; font-size: var(--t-body); }
+  .lead { font-size: var(--t-sub); line-height: 1.15; letter-spacing: -.01em; font-weight: 300; max-width: 24ch; text-wrap: balance; }
+  /* intro hierarchy: one leading statement, a quiet supporting line, then the pillars as small print */
+  .intro { display: block; }
+  .intro > div:empty { display: none; }
+  .intro .big { font-size: var(--t-xl); line-height: 1.04; letter-spacing: -.03em; margin-left: -.03em; font-weight: 300; max-width: 22ch; text-wrap: balance; }
+  .intro .lede { color: var(--muted); max-width: 32.5rem; margin-top: 1.25rem; font-size: var(--t-body); }
+  .pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin-top: clamp(4rem, 8vw, 7.5rem); }
+  .pillars div { border-top: 1px solid var(--line); padding-top: 1rem; }
+  .pillars h3 { line-height: 1; margin-bottom: 0.625rem; }
+  .pillars p { color: var(--soft); font-size: var(--t-body); line-height: 1.5; max-width: 30ch; }
+
+  /* What is Modul: one full screen, heading over a single statement */
+  .statement { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-bottom: 6rem; }
+  .statement h2 { font-size: var(--t-h); margin-bottom: 2.5rem; }
+  /* plain text, no build-in: these classes sit outside the .intro reveal on purpose */
+  /* the big caps line runs across the page, then three short points under a hairline, like a spec sheet */
+  .statement-body { max-width: 100rem; }
+  .statement-body .big { font-family: var(--display); font-size: var(--t-xl); font-weight: 600; text-transform: uppercase; line-height: .88;
+                        letter-spacing: -.05em; margin-left: -.03em; max-width: 21ch; text-wrap: balance; }
+  .statement .pillars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 4rem); max-width: 84rem; margin-top: clamp(3.5rem, 11vh, 8rem); }   /* capped: on ultrawide they stay under the headline */
+  .statement .pillars p { max-width: 28ch; }
+  /* "See how it works": the hero's scroll invitation, bobbing gently at the foot of the screen */
+  .statement { position: relative; }
+  .statement .see { position: absolute; left: 0; right: 0; bottom: 2.25rem; display: flex; justify-content: center; animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .statement .see { animation: none; } }
+  @media (max-width: 900px) and (max-height: 700px) { .statement .see { display: none; } }   /* short phones: the points need the room */
+
+  /* How it works: a pinned 3D build with the words on the left; each scroll stop plays one stage */
+  .what { position: relative; z-index: 1; background: var(--bg); height: 100svh; min-height: 35rem; }
+  .what-pin { position: sticky; top: 0; height: 100svh; overflow: hidden;
+              background: radial-gradient(ellipse 66% 74% at 64% 54%, #5a5a60 0%, #3e3e43 42%, #232326 76%, var(--bg) 100%); }
+  #build { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s ease; }
+  .what.ready #build { opacity: 1; }
+  .what-pin::after { content: ""; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 54%; pointer-events: none;
+                     background: linear-gradient(90deg, rgba(14,14,15,.9) 0%, rgba(14,14,15,.55) 55%, rgba(14,14,15,0) 100%); }
+  .what-copy { position: absolute; z-index: 2; left: 0; top: 0; bottom: 0; width: min(35rem, 42vw); display: flex; flex-direction: column;
+               padding-top: 8rem; padding-bottom: 3.5rem; }
+  .what-copy h2 { font-size: var(--t-h); margin-bottom: 2.5rem; }
+  .what-lede { color: var(--fg); font-size: var(--t-sub); line-height: 1.2; letter-spacing: -.01em; font-weight: 300; max-width: 30ch; text-wrap: pretty; }
+  /* the four steps, lit in turn as the animation plays them (js/assembly.js): design, print and prep, install, pack-out */
+  .how-steps { list-style: none; margin-top: 2.25rem; max-width: 28rem; border-top: 1px solid var(--line); }
+  .how-steps li { display: grid; padding: 0.8rem 0; border-bottom: 1px solid var(--line); color: var(--muted); transition: color .4s; }
+  .how-steps b { line-height: 1.5rem; }
+  .how-steps p { color: var(--soft); font-size: var(--t-body); line-height: 1.45; max-height: 0; opacity: 0; overflow: hidden;
+                 transition: max-height .5s ease, opacity .4s ease, margin .5s ease; }
+  .how-steps li.on { color: var(--fg); }
+  @media (hover: hover) { .how-steps li { cursor: default; } .how-steps li:hover { color: var(--fg); } }   /* hovering a step plays it (see assembly.js) */
+  .how-steps li.on p, .how-steps.all p { max-height: 9rem; opacity: 1; margin-top: 0.375rem; }
+  @media (max-width: 900px) {
+    .what-pin::after { inset: auto 0 0 0; width: auto; height: 58%;
+                       background: linear-gradient(180deg, rgba(14,14,15,0) 0%, rgba(14,14,15,.82) 38%, rgba(14,14,15,.94) 100%); }
+    .what-copy { top: auto; width: auto; right: 0; height: 58%; padding-top: 0; padding-bottom: 1.5rem; justify-content: flex-end; }
+    .what-copy h2 { margin-bottom: 0.75rem; font-size: 2rem; }
+    .what-lede { font-size: 1.125rem; line-height: 1.3; }
+    .statement .pillars { grid-template-columns: minmax(0, 1fr); gap: 0.875rem; margin-top: 2rem; }   /* phones: the points stack, tighter */
+    .statement .pillars div { padding-top: 0.75rem; }
+    .statement .pillars h3 { margin-bottom: 0.375rem; }
+    /* phones: just the step being played, with its line */
+    .how-steps { margin-top: 1rem; border-top: 0; }
+    .how-steps li { display: none; border-bottom: 0; padding: 0; min-height: 9rem; align-content: start; }
+    .how-steps li.on, .how-steps.all li { display: grid; }
+  }
+
+  /* framed image: the Modul square's two corners sit on the picture */
+  .framed { position: relative; overflow: hidden; }
+  .framed { --corner: clamp(2.125rem, 3.4vw, 3.5rem); --weight: clamp(0.25rem, .42vw, 0.4375rem); }
+  .framed::before, .framed::after { content: ""; position: absolute; z-index: 1; width: var(--corner); height: var(--corner); border: 0 solid var(--fg); pointer-events: none; transition: width .35s, height .35s; }
+  .framed::before { left: 0; top: 0; border-width: var(--weight) 0 0 var(--weight); }
+  .framed::after { right: 0; bottom: 0; border-width: 0 var(--weight) var(--weight) 0; }
+  .framed img { width: 100%; height: 100%; object-fit: cover; }
+
+  .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .stage .framed { aspect-ratio: 7 / 5; }
+  .stage h3 { font-size: 1.375rem; font-weight: 500; margin-top: 1rem; display: flex; gap: 0.625rem; }
+  .stage h3 span { color: var(--muted); }
+  .stage p { color: var(--muted); font-size: 1rem; margin-top: 0.25rem; }
+
+
+  /* work: staggered spreads with the project name running across the photos */
+  .spread { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1rem; padding-bottom: 2.5rem; max-width: 58.75rem; margin-inline: auto; }
+  .spread + .spread { margin-top: 6rem; }
+  /* the two photos share a row and overlap by two columns; the smaller one sits on top */
+  .spread .a { grid-column: 1 / 9; grid-row: 1; aspect-ratio: 4 / 3; }
+  .spread .b { grid-column: 7 / 13; grid-row: 1; z-index: 1; aspect-ratio: 4 / 5; margin-top: 10rem; }
+  .spread.flip .a { grid-column: 5 / 13; }
+  .spread.flip .b { grid-column: 1 / 7; margin-top: 11.875rem; }
+  /* titles are scrubbed by scroll: --t goes 0 to 1 as the spread rises into the middle of the screen */
+  .spread { --t: 1; }
+  .spread h3 { opacity: var(--t); transform: scale(calc(.92 + var(--t) * .08)); }
+  .spread h3 { position: absolute; z-index: 3; left: 0; right: 0; top: 44%; text-align: center; pointer-events: none;
+               font-size: clamp(2.5rem, 6.75vw, 8.125rem); line-height: .88; letter-spacing: -.05em;
+               text-shadow: 0 2px 1.75rem rgba(0,0,0,.55), 0 1px 0.1875rem rgba(0,0,0,.35); }   /* stays readable over light photos */
+  .spread .cap { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem; font-size: 0.9375rem; color: var(--muted); }
+  .spread .cap b { color: var(--fg); font-weight: 500; }
+  .spread .framed img { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .spread:hover .framed img { transform: scale(1.03); }
+  .spread:hover .framed::before, .spread:hover .framed::after { width: calc(var(--corner) * 1.6); height: calc(var(--corner) * 1.6); }
+  /* with a mouse, titles wait for hover: the photos dim a little and the title fades up over them */
+  @media (hover: hover) and (pointer: fine) {
+    .spread h3 { opacity: 0; transform: translateY(0.875rem); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+    .spread:hover h3 { opacity: 1; transform: none; }
+    .spread .framed img { transition: transform .8s cubic-bezier(.2,.7,.2,1), filter .5s ease; }
+    .spread:hover .framed img { filter: brightness(.62); }
+  }
+
+  /* Recent work, locked: one screen. Each scroll plays one transition: the Modul corners on each
+     photo close in to the centre, meet as the mark, then spring back out and open the next
+     project's image behind them. Built by the script from the spreads below, which stay as the
+     no-script fallback. */
+  /* What we do and Add-ons are exactly one screen each, their content starting just under the menu bar */
+  #work, #add-ons { padding-top: 0; }
+  .work-story { --screen: 100svh; position: relative; height: var(--screen); }
+  /* the heading sits at the top; the photos and title are centred on the screen between equal top and bottom space
+     (--wk-head is the heading's height, kept up to date by the script) */
+  .work-stage { --wk-top: calc(var(--bar) + 2vh); --wk-pad: calc(var(--wk-top) + var(--wk-head, 2.5rem) + 2vh);
+                position: relative; height: var(--screen); display: flex; flex-direction: column; padding: var(--wk-pad) 0; }
+  .wk-stop { position: absolute; left: 0; top: calc(var(--k) * var(--screen)); width: 1px; height: 1px; pointer-events: none; }
+  .work-stage .head2 { position: absolute; top: var(--wk-top); left: 0; right: 0; margin: 0; }
+  #work .head2 h2 { font-size: clamp(1.375rem, 2.1vw, 2.5rem); }   /* smaller than the other section headings: the project names lead here */
+  .work-view { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 88rem; margin-inline: auto; display: flex; }
+  .work-canvas { position: relative; flex: 1; min-height: 0; width: 100%; }
+  .wk-box { position: absolute; overflow: hidden; --corner: clamp(2.125rem, 3.4vw, 3.5rem); --weight: clamp(0.25rem, .42vw, 0.4375rem); }
+  /* each project sets its own position and size for the two photos (see layouts in the script) */
+  .wk-big { left: 0; top: 0; width: 64%; height: 88%; }
+  .wk-small { left: 60%; top: 38%; width: 40%; height: 62%; z-index: 2; }
+  .wk-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* the corners: the two L brackets of the Modul mark */
+  .wk-c { position: absolute; z-index: 2; width: var(--corner); height: var(--corner); border: 0 solid var(--fg); pointer-events: none; }
+  .wk-c.tl { left: 0; top: 0; border-width: var(--weight) 0 0 var(--weight); }
+  .wk-c.br { right: 0; bottom: 0; border-width: 0 var(--weight) var(--weight) 0; }
+  /* collapsed: the photo is closed and the two brackets sit together in the middle as the mark */
+  .wk-box.collapsed img { clip-path: inset(50% 50% 50% 50%); }
+  .wk-box.collapsed .wk-c.tl { left: calc(50% - var(--corner) * .78); top: calc(50% - var(--corner) * .62); }
+  .wk-box.collapsed .wk-c.br { right: calc(50% - var(--corner) * .78); bottom: calc(50% - var(--corner) * .62); }
+  .wk-titles { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .wk-titles h3 { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; font-size: clamp(2rem, 5vw, 6rem); line-height: .88; letter-spacing: -.05em;
+                  text-shadow: 0 2px 1.875rem rgba(8,8,9,.7), 0 1px 0.25rem rgba(8,8,9,.45); opacity: 0; }   /* readable over light photos too */
+  .wk-titles h3.on { opacity: 1; }
+  .wk-titles h3, .spread h3 { color: #EDEDEA; }
+  .wk-titles h3::before, .spread h3::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(47.5rem, 92%); height: 190%;
+    transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(8,8,9,.5), rgba(8,8,9,.22) 60%, rgba(8,8,9,0)); }
+  .work-meta { position: absolute; left: 0; right: 0; top: calc(100% - var(--wk-pad) + 2.2vh); display: flex; align-items: center; justify-content: center; gap: 1rem; width: 100%; max-width: 88rem; margin: 0 auto;
+               font-size: var(--t-label); color: var(--muted); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .work-meta b { color: var(--fg); font-weight: 500; }
+  .wk-ticks { display: flex; gap: 0.375rem; }
+  .wk-ticks i { width: 1.75rem; height: 2px; background: var(--line); transition: background .4s; }
+  .wk-ticks i.on { background: var(--fg); }
+  .wk-nav { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; cursor: pointer;
+            color: var(--fg); border: 1px solid var(--line); transition: background .2s, border-color .2s; }
+  .wk-nav:hover { background: rgba(237,237,234,.08); border-color: rgba(237,237,234,.4); }
+  .wk-nav:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 0.1875rem; }
+  .work-view .wk-nav { position: absolute; z-index: 4; top: 50%; translate: 0 -50%; width: 3.25rem; height: 3.25rem; opacity: 0;
+                       background: rgba(14,14,15,.55); border-color: rgba(237,237,234,.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+                       transition: opacity .3s ease, background .2s, border-color .2s; }
+  .work-view .wk-nav.prev { left: calc(var(--nav-l, 0%) + 1rem); }
+  .work-view .wk-nav.next { right: calc(100% - var(--nav-r, 100%) + 1rem); }
+  .work-view .wk-nav { transition: opacity .3s ease, background .2s, border-color .2s, left .6s cubic-bezier(.65,0,.35,1), right .6s cubic-bezier(.65,0,.35,1); }
+  .work-view:hover .wk-nav, .work-view .wk-nav:focus-visible { opacity: 1; }
+  .work-view .wk-nav:hover { background: rgba(14,14,15,.75); border-color: rgba(237,237,234,.55); }
+  @media (hover: hover) and (pointer: fine) {
+    /* the round arrow IS the cursor here (an image the script sets on .work-view, so Safari shows it too: it won't hide the
+       system cursor); the fixed buttons stay for the keyboard */
+    .work-view .wk-nav, .work-view:hover .wk-nav { opacity: 0; pointer-events: none; }
+    .work-view .wk-nav:focus-visible, .work-view:hover .wk-nav:focus-visible { opacity: 1; pointer-events: auto; }   /* keyboard: the real buttons show when tabbed to */
+  }
+  @media (hover: none) { .work-view .wk-nav { opacity: 1; width: 2.75rem; height: 2.75rem; } .work-view .wk-nav.prev { left: calc(var(--nav-l, 0%) + .5rem); } .work-view .wk-nav.next { right: calc(100% - var(--nav-r, 100%) + .5rem); } }
+  .wk-nav svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Add-ons story: one screen, photo on one side and every option listed on the other. The
+     options cycle on their own while it's on screen; hover, focus or tap one to stop on it. */
+  .story { --cycle: 4s; position: relative; }
+  .story-stage { height: 100svh;
+                 display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 7rem);
+                 align-items: center; padding: calc(var(--bar) + 4vh) 0 6vh; }
+  .story-visual { position: relative; height: 100%; }
+  .story-visual .framed { height: 100%; }
+  .story-visual .framed::before, .story-visual .framed::after { z-index: 2; }
+  .story-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                      opacity: 0; transform: scale(1.04); transition: opacity .6s ease, transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .story-visual img.on { opacity: 1; transform: none; }
+  /* prev / next arrows, shown on hover over the photo */
+  .story-nav { all: unset; position: absolute; top: 50%; z-index: 3; width: 3.25rem; height: 3.25rem; margin-top: -26px;
+               display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+               background: rgba(10,10,10,.55); backdrop-filter: blur(0.375rem); -webkit-backdrop-filter: blur(0.375rem);
+               color: #EDEDEA; opacity: 0; transition: opacity .25s, background .2s; }
+  .story-nav.prev { left: 1.125rem; } .story-nav.next { right: 1.125rem; }
+  .story-nav svg { width: 1.375rem; height: 1.375rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .story-visual:hover .story-nav, .story-nav:focus-visible { opacity: 1; }
+  .story-nav:hover { background: rgba(10,10,10,.8); }
+  .story-nav:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 0.1875rem; }
+  @media (hover: none) { .story-nav { opacity: .85; } }
+  .story-count { position: absolute; left: 0; bottom: -30px; font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .story-count b { color: var(--fg); font-weight: 500; }
+  .story-ticks { position: absolute; right: 0; bottom: -26px; display: flex; gap: 0.375rem; }
+  .story-ticks i { position: relative; width: 1.125rem; height: 2px; background: var(--line); overflow: hidden; }
+  .story-ticks i.on { background: var(--fg); }
+  /* while cycling, the active tick fills up as its timer runs */
+  .story.cycling .story-ticks i.on { background: var(--line); }
+  .story.cycling .story-ticks i.on::after { content: ""; position: absolute; inset: 0; background: var(--fg); transform-origin: left;
+                                            animation: tick var(--cycle) linear both; }
+  @keyframes tick { from { transform: scaleX(0); } }
+  /* the section heading sits in the locked screen, above the options */
+  .story-side .head2 { margin-bottom: 1.75rem; }
+  .story-items { border-top: 1px solid var(--line); }
+  .story-item { display: grid; grid-template-columns: minmax(0, 1fr); padding: 1.125rem 0; border-bottom: 1px solid var(--line); }
+  .story-item .n { font-size: var(--t-label); font-weight: 500; color: var(--muted); letter-spacing: .04em; font-variant-numeric: tabular-nums; padding-top: .55em; }
+  .story-item h3.display { font-size: var(--t-sub); line-height: 1; letter-spacing: -.03em; }   /* the caps heading treatment, at the subheader size */
+  .story-item h3 button { all: unset; display: block; cursor: pointer; color: var(--muted); transition: color .3s; }
+  .story-item h3 button:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 0.25rem; }
+  .story-item.on h3 button, .story-item h3 button:hover { color: var(--fg); }
+  /* the active option opens its line; the rest stay as titles so the whole list fits */
+  .story-desc { grid-column: 1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.2,.7,.2,1); }
+  .story-desc p { overflow: hidden; min-height: 0; color: var(--soft); font-size: var(--t-body); line-height: 1.5; max-width: 34ch;
+                  opacity: 0; transition: opacity .3s ease; }
+  .story-item.on .story-desc { grid-template-rows: 1fr; }
+  .story-item.on .story-desc p { opacity: 1; padding-top: 0.75rem; transition-delay: .1s; }
+  @media (prefers-reduced-motion: reduce) {
+    .story-visual img, .story-desc, .story-desc p { transition: none; }
+    .story-visual img { transform: none; }
+  }
+  /* how we work: three steps, a photo each */
+  .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 4rem; align-items: end; }
+  .split .framed { aspect-ratio: 7 / 5; }
+  .split h2 { font-size: var(--t-h); margin: 1rem 0 1.25rem; }
+  .split p { color: var(--soft); max-width: 27.5rem; margin-bottom: 1.75rem; }
+
+  /* one column: the lead line, then the body copy and the GPP note beneath it */
+  /* a full screen with the words in the middle, so there's room to read it before Contact slides up */
+  #about { display: flex; flex-direction: column; justify-content: center; }
+  @media (min-width: 901px) { #about { padding-top: 0; padding-bottom: 4vh; } }   /* centred on the whole screen, a touch above the middle */
+  /* Built for positive impact: the heading and its big line on the left, the story on the right */
+  .impact { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(2.5rem, 7vw, 8rem); align-items: center; }
+  .lead-wrap { container-type: inline-size; }   /* the lead sizes itself to its column */
+  /* desktop: the heading across the page on one line, then the lead and the story side by side, their tops level */
+  @media (min-width: 901px) {
+    .impact { grid-template-rows: auto auto; row-gap: 0; align-items: start; align-content: center; }
+    .impact-head { grid-column: 1 / -1; grid-row: 1 / span 2; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+    .impact .head2 { grid-column: 1 / -1; }   /* the heading runs across both columns, on one line */
+    .lead-wrap { grid-column: 1; }
+    .impact-body { grid-column: 2; grid-row: 2; margin-top: 2.5rem; }
+    .impact .head2 { margin-bottom: 0; }   /* in the grid its margin no longer folds into the lead's: keep the gap as it was */
+  }
+  .impact .lead span { display: block; white-space: nowrap; }   /* always exactly two lines */
+  .impact .lead { margin-top: 2.5rem; color: var(--fg); font-size: min(3.75rem, 6.6cqi); line-height: 1.04; letter-spacing: -.025em; }   /* the section's main line: under the heading, above everything else */
+  .impact-body p { font-size: var(--t-body); line-height: 1.55; color: var(--soft); max-width: 34rem; margin-bottom: 1.25rem; }
+  .impact-body p:last-child { margin-bottom: 0; }
+  .impact-body a { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  @media (max-width: 900px) {
+    /* phones: everything scales with the screen's height too, so it all fits one screen */
+    .impact { grid-template-columns: minmax(0, 1fr); gap: clamp(1rem, 2.6svh, 1.75rem); align-items: start; }
+    #impact-h { font-size: min(11.8cqi, clamp(2.25rem, 7svh, 4rem)); }
+    .impact .lead { margin-top: clamp(0.75rem, 2svh, 1.25rem); font-size: min(6.6cqi, clamp(1.5rem, 4svh, 2.125rem)); }
+    .impact-body p { font-size: clamp(0.875rem, 2.05svh, 1rem); line-height: 1.5; margin-bottom: clamp(0.5rem, 1.4svh, 0.875rem); }
+  }
+  .gpp { display: flex; justify-content: space-between; align-items: center; gap: 2rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .gpp p { font-size: var(--t-body); color: var(--soft); max-width: 40rem; margin: 0; }
+
+  /* contact */
+  /* contact: the heading holds its place beside a compact form; contact details sit in one row underneath */
+  /* the contact screen is the end of the page: it fills the last screen, details bottom left */
+  #contact { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: 3rem; }
+  .contact { flex: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; column-gap: 5rem; align-items: stretch; }
+  .c-head { grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-start; }
+  .c-body { grid-column: 2; grid-row: 1; }
+  .c-end { grid-column: 2; grid-row: 2; align-self: end; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; padding-top: 3rem; }   /* at the right edge: the GPP logo, then one line with the policy links and the family line */
+  .c-foot { margin-top: auto; padding-top: 3rem; width: 100%; }
+  .opt { font-style: normal; color: var(--muted); opacity: .7; margin-left: 0.375rem; }   /* "Optional" beside a field's name */
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }   /* bots fill it in; people never see it */
+  .c-foot .cdetails { margin: 0; grid-template-columns: 1fr; gap: 0.875rem; border-top: 0; padding-top: 0; }
+  .c-gpp { color: var(--muted); }
+  .c-end .gpp-logo img { width: 8.75rem; height: auto; display: block; }
+  .c-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; column-gap: 2.5rem; row-gap: 0.5rem; margin-top: 0.875rem; }
+  .c-end .gpp-logo { align-self: flex-end; }   /* the GPP logo sits on the page's right edge; the lines under it stay left-aligned */
+  @media (max-width: 560px) { .c-end .gpp-logo { align-self: flex-start; } .c-row { justify-content: flex-start; } }
+  .c-legal { color: var(--muted); }
+  .c-legal a { color: var(--soft); text-decoration: none; }
+  .c-legal a:hover { color: var(--fg); }
+  .contact h2 { font-size: var(--t-h); margin-bottom: 1.25rem; }
+  .c-head .lede span { display: block; }   /* "and we'll be in touch" always starts the second line */
+  .c-head .lede { color: var(--soft); max-width: 26ch; font-size: var(--t-sub); font-weight: 300; line-height: 1.2; letter-spacing: -.01em; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+  .field { display: block; border-bottom: 1px solid rgba(237,237,234,.35); padding: 0.875rem 0 0.5rem; }
+  .field span { display: block; color: var(--muted); }
+  .field input, .field textarea { width: 100%; background: none; border: 0; color: var(--fg); font: inherit; font-size: 1.0625rem; padding: 0.25rem 0 2px; resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: #8c8c89; }   /* 5.6:1, readable as a hint */
+  .field input:focus, .field textarea:focus { outline: none; }
+  .field:focus-within { border-color: var(--fg); }
+  /* event date: a calendar drop-down in the page (js/datepick.js) */
+  .field.date { position: relative; }
+  .date-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.25rem 0 2px; background: none; border: 0;
+              font: inherit; font-size: 1.0625rem; text-align: left; color: #8c8c89; cursor: pointer; }
+  .date-btn.set { color: var(--fg); }
+  .field .date-btn span { display: inline; font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }   /* not the field caption style */
+  .date-btn svg { flex: none; color: var(--muted); transition: color .2s; }
+  .date-btn:hover svg, .date-btn[aria-expanded="true"] svg { color: var(--fg); }
+  .date-btn:focus-visible { outline: none; }
+  .cal { position: absolute; z-index: 8; left: 0; top: calc(100% + 0.5rem); width: 17.75rem; padding: 0.875rem; background: #1d1d20; border: 1px solid rgba(237,237,234,.2);
+         box-shadow: 0 1.125rem 3.125rem rgba(0,0,0,.55); }
+  .cal[hidden] { display: none; }
+  .cal button { background: none; border: 0; font: inherit; cursor: pointer; }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.625rem; }
+  .cal-head b { font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: 1.1875rem; letter-spacing: .01em; }
+  .cal-nav { width: 2rem; height: 2rem; font-size: 1.375rem; line-height: 1; color: var(--soft); }
+  .cal-nav:hover { color: var(--fg); background: rgba(237,237,234,.08); }
+  .cal-nav:disabled { opacity: .25; cursor: default; background: none; }
+  .cal-days, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-days i { font-style: normal; text-align: center; font-size: 0.6875rem; color: var(--muted); padding: 0.25rem 0; }
+  .cal-grid button { aspect-ratio: 1; font-size: 0.875rem; color: var(--soft); }
+  .cal-grid button:hover:not(:disabled) { background: rgba(237,237,234,.1); color: var(--fg); }
+  .cal-grid button.today { box-shadow: inset 0 0 0 1px rgba(237,237,234,.45); }
+  .cal-grid button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+  .cal-grid button:disabled { color: rgba(237,237,234,.2); cursor: default; }
+  .cal-grid button:focus-visible { outline: 1.5px solid var(--fg); outline-offset: -1.5px; }
+  fieldset { border: 0; margin-top: 1.75rem; }
+  legend { color: var(--muted); margin-bottom: 0.25rem; }
+  .send { margin-top: 1.75rem; display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+  .status { font-size: var(--t-body); color: var(--soft); }
+  .fine { margin-top: 1.125rem; font-size: 0.8125rem; color: var(--muted); }
+  .fine a { color: var(--soft); text-decoration: underline; text-underline-offset: 0.1875rem; }
+  .cdetails { list-style: none; padding: 0; margin: 3.5rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem; font-size: var(--t-body); }
+  .cdetails span { display: block; color: var(--muted); margin-bottom: 2px; }
+  .cdetails a { color: var(--fg); text-decoration: none; }
+  .cdetails a:hover { color: var(--muted); }
+
+  /* footer: a big sign-off line beside the links */
+  footer { padding-top: 6rem; padding-bottom: 6rem; margin-top: 4rem; border-top: 1px solid var(--line); }
+  .ftop { display: grid; grid-template-columns: 5fr 4fr 3fr; gap: 3rem; align-items: start; }
+  .fgpp { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .fgpp p { color: var(--soft); font-size: var(--t-body); max-width: 36ch; }
+  .fgpp .gpp-part { color: var(--fg); font-weight: 500; }
+  .fgpp .bk { margin-top: 0.5rem; }
+  .gpp-logo { display: inline-flex; margin: 0.25rem 0; transition: opacity .2s; }
+  .gpp-logo:hover { opacity: .7; }
+  .gpp-logo img { width: 8rem; height: auto; }
+  .flogo { display: inline-flex; }
+  .flogo img { width: clamp(13.75rem, 24vw, 21.25rem); height: auto; }
+  .ftag { font-size: var(--t-h); max-width: 15ch; }
+  .flinks { display: flex; flex-direction: column; gap: 0.625rem; font-size: var(--t-body); }
+  .fmeta { display: flex; flex-direction: column; gap: 1.375rem; font-size: var(--t-body); }
+  .fmeta span { display: block; color: var(--muted); margin-bottom: 0.25rem; }
+  footer a { color: var(--fg); text-decoration: none; transition: color .2s; }
+  footer a:hover { color: var(--muted); }
+
+  @media (max-width: 900px) {
+    :root { --gut: max(1.25rem, env(safe-area-inset-left, 0px)); --gut-r: max(1.25rem, env(safe-area-inset-right, 0px)); --bar: calc(4.125rem + env(safe-area-inset-top, 0px)); }
+    :root { --bar-mid: 2.0625rem; }
+    .nav-row { gap: 0.875rem; }
+    .nav-links { gap: 0.875rem; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: .05em; }
+    .nav .nav-try { padding: 0.5625rem 0.8125rem; font-size: 0.875rem; }
+  }
+  /* phones: just the logo and a Menu button; the links and Designer open full screen */
+  .nav-menu, .nav-sheet { display: none; }
+  @media (max-width: 640px) {
+    .nav-links, .nav .nav-try { display: none; }
+    /* a hamburger: three lines that fold into a cross when the menu is open */
+    .nav-menu { position: relative; display: block; appearance: none; border: 0; background: none; padding: 0; margin: 0 -0.5625rem 0 0; cursor: pointer;
+                width: 3rem; height: 3rem; color: #EDEDEA; transition: color .3s; }
+    .nav-menu i { position: absolute; left: 0.5625rem; width: 1.875rem; height: 2.5px; background: currentColor;
+                  transition: transform .35s cubic-bezier(.65,0,.35,1), opacity .2s ease; }
+    .nav-menu i:nth-child(1) { top: calc(50% - 9px); }
+    .nav-menu i:nth-child(2) { top: calc(50% - 1.25px); }
+    .nav-menu i:nth-child(3) { top: calc(50% + 6.5px); }
+    .nav-menu.on-light { color: #0E0E0F; }
+    .menu-open .nav-menu { color: #EDEDEA; }
+    .menu-open .nav-menu i:nth-child(1) { transform: translateY(7.75px) rotate(45deg); }
+    .menu-open .nav-menu i:nth-child(2) { opacity: 0; }
+    .menu-open .nav-menu i:nth-child(3) { transform: translateY(-7.75px) rotate(-45deg); }
+    .nav-sheet { position: fixed; inset: 0; z-index: 19; background: #0E0E0F; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; text-align: left;
+                 padding: calc(var(--bar) + 1.5rem) var(--gut-r) calc(2.25rem + env(safe-area-inset-bottom, 0px)) var(--gut);
+                 opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+    .nav-sheet[hidden] { display: flex; }
+    .menu-open .nav-sheet { opacity: 1; visibility: visible; transition: opacity .3s; }
+    .ns-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; margin-bottom: 2rem; }   /* left-aligned, under the logo */
+    .ns-links a { color: #EDEDEA; text-decoration: none; white-space: nowrap; font-size: clamp(2rem, 9.5vw, 4rem);
+                  transform: translateY(0.875rem); opacity: 0; transition: transform .45s cubic-bezier(.2,.7,.2,1), opacity .45s; }
+    .menu-open .ns-links a { transform: none; opacity: 1; }
+    .menu-open .ns-links a:nth-child(2) { transition-delay: .05s; }
+    .menu-open .ns-links a:nth-child(3) { transition-delay: .1s; }
+    .nav-sheet .ns-try { align-self: flex-start; margin-left: 0; padding: 0;   /* plain, like the links above it: no corners on phones */
+                          font-family: var(--display); font-weight: 600;
+                         font-size: clamp(2rem, 9.5vw, 4rem); line-height: .88; letter-spacing: -.05em; text-transform: uppercase;
+                         transform: translateY(0.875rem); opacity: 0; transition: transform .45s cubic-bezier(.2,.7,.2,1) .15s, opacity .45s .15s; }
+    .nav-sheet .ns-try::before, .nav-sheet .ns-try::after { display: none; }
+    .menu-open .nav-sheet .ns-try { transform: none; opacity: 1; }
+    .menu-open, .menu-open body { overflow: hidden; }
+  }
+  @media (max-width: 440px) {
+    .nav-logo img { width: 7.5rem; }
+    .headline { top: calc(4.75rem + env(safe-area-inset-top, 0px)); }
+    .headline h1 { font-size: 10vw; }
+    .hero .foot { display: none; }
+    .hero::after { height: 10%; }                /* shorter fades so the build fills more of a phone screen */
+    .stop-sec { scroll-margin-top: -40px; }   /* phone sections have 5.5rem of top padding */
+    section.block { padding-top: 5.5rem; }
+    .head2 { flex-direction: column; align-items: flex-start; }
+    .intro, .about { grid-template-columns: 1fr; gap: 1rem; }
+    .pillars { grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem; }
+    .stages, .split { grid-template-columns: minmax(0, 1fr); }
+    .split { gap: 2.5rem; }
+    /* how we work: the three steps swipe sideways, the next one peeking in, so the section fits one screen
+       (stacked, it ran two and a half screens and the scroll snapping jumped past the middle step) */
+        /* phones: the same pinned screen, photo on top and the options below; tap to switch */
+    /* sized to the screen's height, so all six options fit even in a browser with its bars showing (~37.5rem) */
+    .story-side .head2 { margin-bottom: clamp(0.5rem, 1.6svh, 0.875rem); }
+    .story-side .head2 h2 { font-size: clamp(2.125rem, 6.4svh, 3.25rem); }
+    .story-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: clamp(8.75rem, 33svh, 40%) minmax(0, 1fr); gap: clamp(0.75rem, 2.2svh, 1.25rem); align-items: start; padding: calc(var(--bar) + 0.625rem) 0 0.75rem; }
+    .story-visual { margin: 0 calc(var(--gut-r) * -1) 0 calc(var(--gut) * -1); }
+    .story-visual .framed { --corner: 1.625rem; --weight: 0.25rem; }
+    .story-count { left: var(--gut); bottom: 0.625rem; color: #EDEDEA; text-shadow: 0 1px 0.375rem rgba(0,0,0,.7); }
+    .story-ticks { right: var(--gut-r); bottom: 1rem; }
+    .story-ticks i { background: rgba(237,237,234,.3); }
+    .story-item { padding: clamp(0.4375rem, 1.4svh, 0.75rem) 0; }
+    .story-item h3.display { font-size: clamp(1.1875rem, 3.1svh, 1.5rem); }
+    .story-item.on .story-desc p { padding-top: 0.3125rem; font-size: clamp(0.875rem, 2.1svh, 1rem); line-height: 1.4; }
+    .wk-titles h3 { top: var(--wk-big-mid, 30%); transition: top .6s cubic-bezier(.65,0,.35,1); }   /* phones: over the middle of the big photo */
+    .spread .a, .spread.flip .a { grid-column: 1 / 11; }
+    .spread .b, .spread.flip .b { grid-column: 4 / 13; grid-row: 2; margin-top: -48px; }
+    .spread.flip .a { grid-column: 3 / 13; }
+    .spread.flip .b { grid-column: 1 / 10; }
+    .spread h3 { top: 38%; }
+    .spread .cap { grid-row: 3; }
+            .gpp { flex-direction: column; align-items: flex-start; }
+    footer { padding-top: 4.5rem; margin-top: 3rem; }
+    .ftop { grid-template-columns: 1fr 1fr; row-gap: 3rem; }
+    .ftag, .flogo { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) { .pillars, .row2 { grid-template-columns: 1fr; } }
+
+  /* Let's start building, by width:
+     over 62.5rem  heading and details on the left, the form on the right (above)
+     62.5rem down  one column: heading, the form full width, then the details beside the GPP logo
+     35rem down   the same, details in a 2 x 2 grid and the logo under them */
+  @media (max-width: 1000px) {
+    .contact { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: none; column-gap: 2.5rem; }
+    .c-head { display: contents; }
+    .c-head > * { grid-column: 1 / -1; }
+    .contact h2 { margin-bottom: 0.875rem; }
+    .c-head .lede { max-width: 44ch; }
+    #contact .c-body { order: 1; grid-column: 1 / -1; grid-row: auto; margin-top: 2.25rem; }
+    .c-foot { order: 2; grid-column: 1; margin-top: 0; padding-top: 2.75rem; align-self: end; }
+    .c-foot .cdetails { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 3rem; row-gap: 1rem; }
+    .c-end { order: 3; grid-column: 2; grid-row: auto; align-self: end; padding-top: 2.75rem; }
+  }
+  @media (max-width: 560px) {
+    .contact { grid-template-columns: minmax(0, 1fr); }
+    .c-foot .cdetails { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.25rem; }
+    .c-end { grid-column: 1; justify-self: start; align-items: flex-start; text-align: left; padding-top: 2rem; }
+    .checks { grid-template-columns: 1fr 1fr; }
+    .checks label { font-size: 0.9062rem; }
+    #contact .c-body { margin-top: 1.75rem; }
+  }
+  /* scroll reveal: only armed once the script adds .rv, so the page reads fine without it */
+  html.rv [data-rv] { opacity: 0; transform: translateY(1.625rem); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+  html.rv [data-rv].in { opacity: 1; transform: none; }
+  /* photos wipe open from the bottom instead of fading */
+  html.rv .framed[data-rv] { opacity: 1; transform: none; clip-path: inset(100% 0 0 0); transition: clip-path .75s cubic-bezier(.7,0,.2,1); transition-delay: var(--d, 0ms); }
+  html.rv .framed[data-rv].in { clip-path: inset(0 0 0 0); }
+  html.rv .spread .b[data-rv] { transition-delay: 220ms; }
+  /* the statement fades in line by line: its words are grouped into the lines they fall on (--ln, set by script) */
+  html.rv .statement-body .big[data-rv] { opacity: 1; transform: none; }
+  html.rv .statement-body .big .w { display: inline-block; opacity: 0; transform: translateY(.35em);
+    transition: opacity .9s ease, transform 1s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--ln, 0) * 170ms); }
+  html.rv .statement-body .big.in .w { opacity: 1; transform: none; }
+  /* the smaller photo in each spread drifts into place a little slower than the page */
+  .spread .b { translate: 0 calc((1 - var(--t)) * 5rem); }
+  @media (prefers-reduced-motion: reduce) { .hero-pin .hero { position: relative; } html { scroll-behavior: auto; } .caret { animation: none; } .spread .framed img { transition: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 99.3 66.88"><polygon points="82.58 50.16 82.58 0 99.3 0 99.3 66.88 32.42 66.88 32.42 50.16"/><polygon points="16.72 16.72 16.72 66.88 0 66.88 0 0 66.88 0 66.88 16.72"/></symbol>
+</svg>
+
+<div class="nav-bar" aria-hidden="true"></div>
+<a class="nav-logo" href="#top" aria-label="Modul Labs, back to top"><img src="logo/White-Wordmark1.svg" alt="Modul" width="150" height="18"></a>
+<header class="nav" id="nav"><div class="nav-row"><nav class="nav-links" aria-label="Sections"><a href="#how">How it works</a><a href="#work">Our work</a><a href="#contact">Contact</a></nav><a class="bk nav-try" href="layouts.html">Designer</a>
+  <button type="button" class="nav-menu" id="nav-menu" aria-expanded="false" aria-controls="nav-sheet" aria-label="Open menu"><i></i><i></i><i></i></button></div></header>
+<!-- phones: the links and the button move into a full-screen menu -->
+<div class="nav-sheet" id="nav-sheet" hidden>
+  <nav class="ns-links" aria-label="Menu"><a class="display" href="#how" data-go="#how">How it works</a><a class="display" href="#work" data-go="#work">Our work</a><a class="display" href="#contact" data-go="#contact">Contact</a></nav>
+  <a class="bk ns-try" href="layouts.html">Designer</a>
+</div>
+
+<main id="top">
+  <span class="hero-stop stop" aria-hidden="true"></span>   <!-- top-of-page scroll stop; kept outside the pinned hero -->
+  <div class="hero-pin">
+  <section class="hero" aria-label="Modul builds">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="headline"><h1 class="display" aria-live="polite"><span class="fixed">Your&nbsp;next</span><span class="typed"><span id="typed"></span><span class="caret"></span></span></h1></div>
+    <div class="foot"><a class="discover" href="#what">Discover Modul<i aria-hidden="true"></i></a></div>
+  </section>
+  </div>
+
+  <span class="stack-mark" id="what-mark" aria-hidden="true"></span>   <!-- where the statement starts: a pinned section reports where it's pinned, this doesn't -->
+  <!-- What is Modul: one full screen, a single statement -->
+  <section class="block gutter stop statement" id="what" aria-label="What is Modul">
+    <div class="statement-body">
+      <p class="big">Modul transforms any space into your next&nbsp;event.</p>
+    </div>
+    <div class="pillars">
+      <div><h3>Versatile</h3><p>Scales from a photo wall to a full build-out, all from the same&nbsp;kit.</p></div>
+      <div><h3>Quick to build</h3><p>Frames pack flat and go up fast, so the build is the easy&nbsp;part.</p></div>
+      <div><h3>Sustainable</h3><p>Made to be used again and again, show after&nbsp;show.</p></div>
+    </div>
+    <div class="see"><a class="discover" href="#how">See how it works<i aria-hidden="true"></i></a></div>
+  </section>
+
+  <!-- How it works: one screen. js/assembly.js plays the build of a stand on its own, stage by stage (kit, sections,
+       corners, baseplates, skins, add-ons, the gallery), then packs it back to the kit and loops. The step list follows along. -->
+  <span class="stack-mark" id="how-mark" aria-hidden="true"></span>
+  <section class="what" id="how" aria-labelledby="how-h">
+    <div class="what-pin">
+      <canvas id="build" aria-hidden="true"></canvas>
+      <div class="what-copy gutter">
+        <h2 class="display" id="how-h">How it&nbsp;works</h2>
+        <p class="what-lede">Our system clips together in any configuration without the need for tools. Combined with custom or stock printed fabric skins, it creates a seamless, polished&nbsp;finish.</p>
+        <ol class="how-steps" aria-label="From design to pack-out">
+          <li class="on"><b>Design</b><p>Plan your space with our team, or design it yourself in our online designer. Pick a layout, add walls, screens and furniture, and send it to us for a&nbsp;quote.</p></li>
+          <li><b>Print and prep</b><p>Your artwork is printed onto skins cut to size for every frame. Frames pack flat, so every trip stays lean, and the whole kit is checked before it&nbsp;leaves.</p></li>
+          <li><b>Install</b><p>We deliver and build it on site, and look after the transport and health and safety. Frames clip together without tools, the skins go on, and your space is&nbsp;ready.</p></li>
+          <li><b>Pack-out</b><p>When the event's over we pack it all away, ready to be used again. Skins you're done with go to our recycling partner, Second&nbsp;Thread.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block gutter" id="add-ons">
+    <div class="story stop" data-story>
+      <div class="story-stage">
+        <div class="story-visual"><div class="framed">
+            <img class="on" aria-hidden="true" src="img/work-expo.webp" srcset="img/work-expo-800.webp 800w, img/work-expo.webp 1024w" sizes="(max-width: 900px) 100vw, 50vw" alt="" decoding="async">
+            <img src="img/work-bar.webp" srcset="img/work-bar-800.webp 800w, img/work-bar.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="" decoding="async" loading="lazy">
+            <img src="skins/skin_fern.webp" alt="" decoding="async" loading="lazy">
+            <img src="skins/tex_velvet.webp" alt="" decoding="async" loading="lazy">
+            <img src="img/stage-skin.webp" srcset="img/stage-skin-800.webp 800w, img/stage-skin.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="" decoding="async" loading="lazy">
+            <img src="img/work-archway.webp" srcset="img/work-archway-800.webp 800w, img/work-archway.webp 1536w" sizes="(max-width: 900px) 100vw, 50vw" alt="" decoding="async" loading="lazy">
+          <button type="button" class="story-nav prev" aria-label="Previous add-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="story-nav next" aria-label="Next add-on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="story-ticks"></div></div>
+        <div class="story-side">
+          <div class="head2"><h2 class="display">Add&#8209;ons</h2></div>
+          <div class="story-items">
+            <div class="story-item"><h3 class="display"><button type="button">Integrated AV</button></h3><div class="story-desc"><p>We can provide TVs, lighting and LED screens that integrate seamlessly with our Modul&nbsp;system.</p></div></div>
+            <div class="story-item"><h3 class="display"><button type="button">Custom&nbsp;builds</button></h3><div class="story-desc"><p>Archways, counters and shelving, plus neon, acrylic and live&nbsp;florals.</p></div></div>
+            <div class="story-item"><h3 class="display"><button type="button">Skin&nbsp;design</button></h3><div class="story-desc"><p>Our designers create the artwork for your skins, or we print from your&nbsp;files.</p></div></div>
+            <div class="story-item"><h3 class="display"><button type="button">Finishes</button></h3><div class="story-desc"><p>Textured or smooth, we match the perfect finish to your&nbsp;artwork.</p></div></div>
+            <div class="story-item"><h3 class="display"><button type="button">Storage</button></h3><div class="story-desc"><p>We keep your skins for the next&nbsp;event.</p></div></div>
+            <div class="story-item"><h3 class="display"><button type="button">Doors</button></h3><div class="story-desc"><p>Walk-through doorways built into your walls, skinned to match the rest of the&nbsp;print.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block gutter" id="work">
+    <div class="head2"><h2 class="display">Our&nbsp;work</h2></div>
+    <figure class="spread">
+      <div class="framed a"><img src="img/work-activation.webp" width="1448" height="1086" srcset="img/work-activation-800.webp 800w, img/work-activation.webp 1448w" sizes="(max-width: 900px) 84vw, 56vw" decoding="async" loading="lazy" alt="A Modul feature wall with a lit central arch and arched shelf niches, set up as a lounge for a TV series launch" fetchpriority="low"></div>
+      <div class="framed b"><img src="img/work-activation-2.webp" width="1086" height="1448" srcset="img/work-activation-2-800.webp 600w, img/work-activation-2.webp 1086w" sizes="(max-width: 900px) 76vw, 40vw" decoding="async" loading="lazy" alt="A single freestanding Modul frame printed with a basketball poster, between lit display shelves" fetchpriority="low"></div>
+      <h3 class="display">Brand<br>activations</h3>
+    </figure>
+    <figure class="spread flip">
+      <div class="framed a"><img src="img/work-expo.webp" width="1024" height="1536" srcset="img/work-expo-800.webp 800w, img/work-expo.webp 1024w" sizes="(max-width: 900px) 84vw, 56vw" decoding="async" loading="lazy" alt="Modul expo stand with screens, shelving and a curved printed canopy" fetchpriority="low"></div>
+      <div class="framed b"><img src="img/work-expo-2.webp" width="1600" height="2399" srcset="img/work-expo-2-800.webp 800w, img/work-expo-2.webp 1600w" sizes="(max-width: 900px) 76vw, 40vw" decoding="async" loading="lazy" alt="Another view of the expo stand" fetchpriority="low"></div>
+      <h3 class="display">Expo&nbsp;stands</h3>
+    </figure>
+    <figure class="spread">
+      <div class="framed a"><img src="img/work-disney-arch.webp" width="765" height="1024" srcset="img/work-disney-arch-600.webp 600w, img/work-disney-arch.webp 765w" sizes="(max-width: 900px) 84vw, 56vw" decoding="async" loading="lazy" alt="A blue printed Modul archway built around a hallway door" fetchpriority="low"></div>
+      <div class="framed b"><img src="img/work-pizza-planet.webp" width="764" height="1024" srcset="img/work-pizza-planet-600.webp 600w, img/work-pizza-planet.webp 764w" sizes="(max-width: 900px) 76vw, 40vw" decoding="async" loading="lazy" alt="A red Modul feature wall printed as a Pizza Planet front, with a lit claw machine set into it" fetchpriority="low"></div>
+      <h3 class="display">Archways and<br>feature walls</h3>
+    </figure>
+    <figure class="spread flip">
+      <div class="framed a"><img src="img/work-green-room.webp" width="1600" height="1068" srcset="img/work-green-room-800.webp 800w, img/work-green-room.webp 1600w" sizes="(max-width: 900px) 84vw, 56vw" decoding="async" loading="lazy" alt="Green room lounge with fern-print walls and warm lighting" fetchpriority="low"></div>
+      <div class="framed b"><img src="img/work-bar.webp" width="1600" height="1068" srcset="img/work-bar-800.webp 800w, img/work-bar.webp 1600w" sizes="(max-width: 900px) 76vw, 40vw" decoding="async" loading="lazy" alt="Bar with a printed counter and a moss wall with neon lines" fetchpriority="low"></div>
+      <h3 class="display">Green rooms and&nbsp;bars</h3>
+    </figure>
+  </section>
+
+  <section class="block gutter stop stop-sec" id="about">
+    <div class="impact">
+      <div class="impact-head">
+        <div class="head2"><h2 class="display" id="impact-h" aria-label="Built for positive impact"><span class="typein" aria-hidden="true">Built for positive impact</span></h2></div>
+        <div class="lead-wrap"><p class="lead"><span>The only impact we want to leave</span> <span>is on your audience.</span></p></div>
+      </div>
+      <div class="impact-body">
+        <p>One kit, used again and again, show after show. And when an event is over, your skins go to our recycling partner <a href="https://www.2ndthread.co.nz/" target="_blank" rel="noopener">Second&nbsp;Thread</a> and become acoustic panels and insulation for people’s&nbsp;homes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block gutter" id="contact">
+    <div class="contact">
+      <div class="c-head"><h2 class="display">Let’s start building</h2>
+        <p class="lede"><span>Tell us about your event</span> <span>and we’ll be in&nbsp;touch.</span></p>
+        <div class="c-foot">
+          <ul class="cdetails">
+            <li><span>Email</span><a href="mailto:info@modul-labs.com">info@modul-labs.com</a></li>
+            <li><span>Instagram</span><a href="https://www.instagram.com/modul.labsnz/" target="_blank" rel="noopener">@modul.labsnz</a></li>
+            <li><span>Phone</span><a href="tel:+6498148294">+64 9 814&nbsp;8294</a></li>
+            <li><span>Studio</span><a href="https://maps.google.com/?q=1%2F9A+Northside+Drive%2C+Auckland+0814%2C+New+Zealand" target="_blank" rel="noopener">1/9A Northside Drive<br>Auckland 0814, New&nbsp;Zealand</a></li>
+          </ul>
+        </div></div>
+      <div class="c-body">
+        <form id="enquiry" novalidate>
+          <div class="row2"><label class="field"><span>Name</span><input id="f-name" name="name" autocomplete="name" required></label>
+            <label class="field"><span>Email</span><input id="f-email" name="email" type="email" autocomplete="email" required></label></div>
+          <div class="row2"><div class="field date"><span id="f-date-cap">Event&nbsp;date <em class="opt">Optional</em></span>
+              <button type="button" class="date-btn" id="f-date-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="f-cal" aria-describedby="f-date-cap">
+                <span>Pick a date</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="11.5" stroke="currentColor" stroke-width="1.3"/><path d="M1.75 6.25h12.5M5 1v3.5M11 1v3.5" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+              <input type="hidden" id="f-date" name="date">
+              <div class="cal" id="f-cal" role="dialog" aria-label="Choose your event date" hidden>
+                <div class="cal-head"><button type="button" class="cal-nav" aria-label="Previous month">&lsaquo;</button><b aria-live="polite"></b><button type="button" class="cal-nav" aria-label="Next month">&rsaquo;</button></div>
+                <div class="cal-days" aria-hidden="true"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+                <div class="cal-grid"></div>
+              </div>
+            </div>
+            <label class="field"><span>Location <em class="opt">Optional</em></span><input id="f-location" name="location" placeholder="City or venue"></label></div>
+          <label class="field"><span>Tell us about your&nbsp;event <em class="opt">Optional</em></span><textarea id="f-event" name="event" rows="3" placeholder="What it is, the space and anything you have in mind"></textarea></label>
+          <label class="trap" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <div class="send"><button class="bk fill" type="submit">Send enquiry</button><p class="status" id="status" role="status"></p></div>
+        </form>
+      </div>
+      <div class="c-end">
+        <a class="gpp-logo" href="https://www.globalproductionpartners.com" target="_blank" rel="noopener"><img src="logo/GPP_2024_White.svg" alt="Global Production Partners" width="140" height="36"></a>
+        <div class="c-row"><p class="c-legal"><a href="privacy.html">Privacy</a> &nbsp;·&nbsp; <a href="data-retention.html">Data retention</a></p>
+          <span class="c-gpp">Part of the Global Production Partners&nbsp;family</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  // if the 3D hero never loads, show the headline anyway after a while
+  setTimeout(() => { document.documentElement.classList.add("hero-in"); }, 20000);
+</script>
+<script>
+  (() => {
+    const nav = document.getElementById("nav");
+
+    // reveal text as it scrolls into view; groups arrive one after another.
+    // The intro's own text waits for revealIntro (below) so it builds once the page lands there.
+    const intro = document.getElementById("what");   // the first screen after the hero
+    let introEls = [], introShown = false;
+    const revealIntro = () => {
+      if (introShown) return;
+      introShown = true;
+      const at = (sel, ms) => setTimeout(() => introEls.filter((el) => el.matches(sel)).forEach((el) => el.classList.add("in")), ms);
+      const lines = +(document.querySelector(".statement-body .big")?.dataset.lines || 4);
+      at(".statement-body .big", 0); at(".pillars > div", lines * 170 + 300);
+    };
+    if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const groups = [".statement-body .big", ".pillars > div", ".head2 > *", ".what-copy > :not(.how-steps)", ".story-items > .story-item", ".stage", 
+        ".split p, .split h2, .split .bk", ".impact .lead, .impact-body p", ".gpp", ".c-head > *", "#enquiry > *", ".cdetails > *",
+        ".spread .framed", ".story-visual > .framed", ".flogo", ".fgpp > *", ".fmeta > div"];
+      // split the statement into words (non-breaking spaces stay inside a word), then number each word by the line it
+      // falls on, so the lines fade in one after another. Re-measured when the font arrives and when the width changes.
+      const bigs = [...document.querySelectorAll(".statement-body .big")];
+      bigs.forEach((el) => { el.innerHTML = el.textContent.split(" ").map((w) => `<span class="w">${w}</span>`).join(" "); });
+      const lineUp = () => bigs.forEach((el) => {
+        let ln = -1, top = -1e9;
+        el.querySelectorAll(".w").forEach((w) => { if (w.offsetTop > top + 2) { ln++; top = w.offsetTop; } w.style.setProperty("--ln", ln); });
+        el.dataset.lines = ln + 1;
+      });
+      lineUp();
+      document.fonts?.ready.then(lineUp);
+      addEventListener("resize", lineUp);
+      const items = [];
+      groups.forEach((sel) => document.querySelectorAll(sel).forEach((el, i, all) => {
+        const siblings = [...el.parentElement.children].filter((c) => [...all].includes(c));
+        el.dataset.rv = ""; el.style.setProperty("--d", `${Math.min(siblings.indexOf(el), 5) * 90}ms`); items.push(el);
+      }));
+      document.documentElement.classList.add("rv");
+      // a photo that starts fully clipped never counts as visible, so photos are triggered by their container
+      introEls = items.filter((el) => intro.contains(el));
+      const watch = new Map();
+      items.filter((el) => !intro.contains(el)).forEach((el) => {
+        const target = el.classList.contains("framed") ? el.parentElement : el;
+        watch.set(target, [...(watch.get(target) || []), el]);
+      });
+      const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { watch.get(en.target).forEach((el) => el.classList.add("in")); seen.unobserve(en.target); }
+      }), { rootMargin: "0px 0px -10% 0px", threshold: 0 });   // once it's a little way onto the screen, so the fade is seen
+      watch.forEach((_, target) => seen.observe(target));
+    }
+    // the intro starts building as it slides in, once most of it is on screen (or when scrolling
+    // comes to rest on it, whichever is first)
+    const introCheck = (share) => () => {
+      if (introShown) return;
+      const r = intro.getBoundingClientRect(), top = nav.offsetHeight;
+      const visible = Math.min(r.bottom, innerHeight) - Math.max(r.top, top);
+      if (visible >= Math.min(r.height, innerHeight - top) * share) revealIntro();
+    };
+    addEventListener("scroll", introCheck(0.7), { passive: true });
+    addEventListener("scrollend", introCheck(0.6));
+
+    // Add-ons story: the options cycle on a timer while it's on screen. Hovering, focusing or
+    // tapping one stops on it; the loop picks back up a few seconds after the visitor moves on.
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll("[data-story]").forEach((story) => {
+      const imgs = [...story.querySelectorAll(".story-visual img")];
+      const items = [...story.querySelectorAll(".story-item")];
+      const ticks = story.querySelector(".story-ticks");
+      ticks.innerHTML = items.map(() => "<i></i>").join("");
+      const cycleMs = parseFloat(getComputedStyle(story).getPropertyValue("--cycle")) * 1000 || 4000;
+      let current = -1, timer = 0, resumeTimer = 0, onScreen = false, held = false;
+      const activate = (i) => {
+        if (i === current) return;
+        current = i;
+        imgs.forEach((img, k) => img.classList.toggle("on", k === i));
+        items.forEach((el, k) => {
+          el.classList.toggle("on", k === i);
+          el.querySelector("button").setAttribute("aria-pressed", String(k === i));
+        });
+        [...ticks.children].forEach((t, k) => t.classList.toggle("on", k === i));
+      };
+      const stop = () => { clearInterval(timer); timer = 0; story.classList.remove("cycling"); };
+      const run = () => {
+        stop();
+        if (reduceMotion || held || !onScreen || document.hidden) return;
+        story.classList.add("cycling");
+        // restart the active tick's fill so it lines up with the next step
+        const t = ticks.children[current]; t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
+        timer = setInterval(() => activate((current + 1) % items.length), cycleMs);
+      };
+      const hold = () => { held = true; clearTimeout(resumeTimer); stop(); };
+      const release = (ms) => { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => { held = false; run(); }, ms); };
+      items.forEach((el, k) => {
+        const btn = el.querySelector("button");
+        el.addEventListener("mouseenter", () => { hold(); activate(k); });
+        btn.addEventListener("focus", () => { hold(); activate(k); });
+        btn.addEventListener("click", () => { hold(); activate(k); release(8000); });   // taps have no "leave"
+      });
+      story.querySelector(".story-items").addEventListener("mouseleave", () => release(3000));
+      const step = (d) => { hold(); activate((current + d + items.length) % items.length); release(8000); };
+      story.querySelector(".story-nav.prev").addEventListener("click", () => step(-1));
+      story.querySelector(".story-nav.next").addEventListener("click", () => step(1));
+      story.addEventListener("focusout", (e) => { if (!story.contains(e.relatedTarget)) release(3000); });
+      // cycle only while at least half of it is on screen
+      const checkOnScreen = () => {
+        const r = story.getBoundingClientRect();
+        const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+        const now = seen >= Math.min(r.height, innerHeight) * 0.5;
+        if (now !== onScreen) { onScreen = now; onScreen ? run() : stop(); }
+      };
+      addEventListener("scroll", checkOnScreen, { passive: true });
+      addEventListener("resize", checkOnScreen);
+      checkOnScreen();
+      document.addEventListener("visibilitychange", () => (document.hidden ? stop() : run()));
+      activate(0);
+    });
+    const updateNavHeight = () => document.documentElement.style.setProperty("--nav-h", `${nav.offsetHeight}px`);
+    addEventListener("resize", updateNavHeight);
+    updateNavHeight();
+
+    // Recent work, locked: one screen built from the spreads, with one scroll stop per project.
+    // Each time the stop changes, the Modul corners close in to the centre, meet as the mark, then
+    // spring back out and open that project's photo behind them.
+    (() => {
+      const work = document.getElementById("work");
+      const spreadEls = [...work.querySelectorAll(".spread")];
+      if (spreadEls.length < 2) return null;
+      const pickSrc = (img, small) => {
+        const set = (img.getAttribute("srcset") || "").split(",").map((c) => c.trim().split(/\s+/)).filter((c) => c[0]);
+        if (!set.length) return img.getAttribute("src");
+        set.sort((a, b) => parseInt(a[1]) - parseInt(b[1]));
+        return (small ? set[0] : set[set.length - 1])[0];
+      };
+      const phoneSize = innerWidth <= 900;
+      const projects = spreadEls.map((sp) => ({
+        big: pickSrc(sp.querySelector(".a img"), phoneSize),
+        small: pickSrc(sp.querySelector(".b img"), true),
+        title: sp.querySelector("h3").innerHTML,
+        ratio: [".a img", ".b img"].map((q) => { const im = sp.querySelector(q); return (+im.getAttribute("width") || 4) / (+im.getAttribute("height") || 3); }),
+      }));
+      const n = projects.length;
+      const box = (cls, src) => `<div class="wk-box ${cls}"><img src="${src}" alt=""><span class="wk-c tl"></span><span class="wk-c br"></span></div>`;
+      const story = document.createElement("div");
+      story.className = "work-story";
+      story.style.setProperty("--n", 1);   // one screen: the projects play in turn on their own
+      // (the photos are hidden from screen readers below: the spreads keep the real images and alt text)
+      story.innerHTML = `<div class="work-stage">
+          <div class="work-view">
+            <div class="work-canvas">${box("wk-big", projects[0].big)}${box("wk-small", projects[0].small)}
+              <div class="wk-titles">${projects.map((p, i) => `<h3 class="display${i ? "" : " on"}">${p.title}</h3>`).join("")}</div>
+            </div>
+            <button type="button" class="wk-nav prev" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="wk-nav next" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="work-meta"><span class="wk-ticks" aria-hidden="true">${projects.map(() => "<i></i>").join("")}</span></div>
+        </div>`;
+      story.querySelector(".work-canvas").setAttribute("aria-hidden", "true");
+      story.querySelector(".work-stage").prepend(work.querySelector(".head2"));
+      { const stage = story.querySelector(".work-stage"), head = stage.querySelector(".head2");   // keeps the photos centred under any heading size
+        new ResizeObserver(() => stage.style.setProperty("--wk-head", `${head.offsetHeight}px`)).observe(head); }
+      work.prepend(story);
+      // visually hide the spreads but keep them for screen readers and as the no-script version
+      spreadEls.forEach((sp) => { sp.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0"; });
+      // warm the cache so its photo changes don't wait, once the page has settled (not competing with the first screen)
+      addEventListener("load", () => setTimeout(() => projects.forEach((p) => { new Image().src = p.big; new Image().src = p.small; }), 1200));
+
+      // where the two photos sit for each project, as [left, top, width, height] in % of the canvas. Every box keeps its
+      // photo's own shape (4:3, 3:4, 2:3, 3:2...), so nothing is cropped: each pair is laid out in units of the big
+      // photo's height, side by side or stacked (whichever shows them larger on this screen), then scaled to fit and centred.
+      // side: which side the small photo goes; s: its height against the big one; ox: how much of it tucks over the big
+      // one; oy: how far down it starts (side by side).
+      const COMPOSE = [
+        { side: 1, s: 0.8, ox: 0.22, oy: 0.34 },     // brand activations: 4:3, with the 3:4 lower right
+        { side: -1, s: 0.84, ox: 0.14, oy: 0.2 },    // expo stands: two 2:3s
+        { side: 1, s: 0.8, ox: 0.16, oy: 0.28 },     // archways: two 3:4s
+        { side: -1, s: 0.62, ox: 0.3, oy: 0.52 },    // green rooms and bars: two 3:2s
+      ];
+      const wkCanvas = story.querySelector(".work-canvas");
+      const layoutFor = (i) => {
+        const c = COMPOSE[i % COMPOSE.length], [rb, rs] = projects[i].ratio;
+        const W = wkCanvas.clientWidth || 1, H = wkCanvas.clientHeight || 1;
+        const bw = rb, sh = c.s, sw = rs * c.s;
+        const sideBySide = () => {
+          const bx = c.side > 0 ? 0 : sw * (1 - c.ox), sx = c.side > 0 ? bw - sw * c.ox : 0;
+          return { big: [bx, 0, bw, 1], small: [sx, c.oy, sw, sh] };
+        };
+        const stacked = () => {   // the small photo below, tucked up under the big one
+          const sx = c.side > 0 ? bw - sw * 0.88 : -sw * 0.12;
+          return { big: [0, 0, bw, 1], small: [sx, 1 - sh * 0.16, sw, sh] };
+        };
+        const fit = (l) => {
+          const x0 = Math.min(l.big[0], l.small[0]), y0 = Math.min(l.big[1], l.small[1]);
+          const gw = Math.max(l.big[0] + l.big[2], l.small[0] + l.small[2]) - x0, gh = Math.max(l.big[1] + l.big[3], l.small[1] + l.small[3]) - y0;
+          const k = Math.min(W / gw, H / gh), ox = (W - gw * k) / 2, oy = (H - gh * k) / 2;
+          const pct = (r) => [((r[0] - x0) * k + ox) / W * 100, ((r[1] - y0) * k + oy) / H * 100, r[2] * k / W * 100, r[3] * k / H * 100];
+          return { k, big: pct(l.big), small: pct(l.small) };
+        };
+        const a = fit(sideBySide()), b = fit(stacked());
+        return b.k > a.k * 1.08 ? b : a;   // stacked only when it is clearly bigger (tall phone screens)
+      };
+      const boxes = [...story.querySelectorAll(".wk-box")];
+      const place = (bx, r) => { bx.style.left = `${r[0]}%`; bx.style.top = `${r[1]}%`; bx.style.width = `${r[2]}%`; bx.style.height = `${r[3]}%`; };
+      place(boxes[0], layoutFor(0).big); place(boxes[1], layoutFor(0).small);
+      // the arrows sit just inside the outer edges of the two photos, wherever this project puts them
+      const view = story.querySelector(".work-view");
+      const placeNav = (l) => {
+        view.style.setProperty("--nav-l", `${Math.min(l.big[0], l.small[0])}%`);
+        view.style.setProperty("--nav-r", `${Math.max(l.big[0] + l.big[2], l.small[0] + l.small[2])}%`);
+        view.style.setProperty("--wk-big-mid", `${l.big[1] + l.big[3] / 2}%`);
+      };
+      placeNav(layoutFor(0));
+      new ResizeObserver(() => {   // the shapes are worked out from the canvas size: re-fit when it changes
+        if (running) return;
+        const l = layoutFor(shown); place(boxes[0], l.big); place(boxes[1], l.small); placeNav(l);
+      }).observe(wkCanvas);
+
+      const titles = [...story.querySelectorAll(".wk-titles h3")];
+      const ticks = [...story.querySelectorAll(".wk-ticks i")];
+      let index = 0, shown = 0, running = false;
+      const meta = () => {
+        ticks.forEach((t, i) => t.classList.toggle("on", i <= index));
+      };
+      meta();
+      const DUR = 1100, EASE = "cubic-bezier(.65,0,.35,1)";
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const done = (anims) => Promise.all(anims.map((a) => a.finished.catch(() => {})));
+      // one photo's turn: close to the mark, glide the mark to the new spot, open the new photo there
+      const turn = async (bx, src, rect, delay) => {
+        const img = bx.querySelector("img"), tl = bx.querySelector(".tl"), br = bx.querySelector(".br");
+        if (reduceMotion) { img.src = src; place(bx, rect); return; }
+        await wait(delay);
+        const c = tl.offsetWidth;
+        let m = { x: bx.clientWidth / 2 - c * 0.78, y: bx.clientHeight / 2 - c * 0.62 };
+        const t1 = { duration: DUR * 0.4, easing: EASE, fill: "forwards" };
+        const close = [
+          img.animate([{ clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(50% 50% 50% 50%)" }], t1),
+          tl.animate([{ transform: "none" }, { transform: `translate(${m.x}px, ${m.y}px)` }], t1),
+          br.animate([{ transform: "none" }, { transform: `translate(${-m.x}px, ${-m.y}px)` }], t1),
+        ];
+        await done(close);
+        bx.classList.add("collapsed");           // hold the mark with CSS so it stays centred as the box moves
+        close.forEach((a) => a.cancel());
+        img.src = src;
+        const from = [bx.style.left, bx.style.top, bx.style.width, bx.style.height];
+        place(bx, rect);
+        await done([bx.animate([{ left: from[0], top: from[1], width: from[2], height: from[3] },
+                                { left: `${rect[0]}%`, top: `${rect[1]}%`, width: `${rect[2]}%`, height: `${rect[3]}%` }],
+                               { duration: DUR * 0.25, easing: EASE })]);
+        await Promise.race([img.decode().catch(() => {}), wait(400)]);   // ready to show, but never hold the turn up
+        m = { x: bx.clientWidth / 2 - c * 0.78, y: bx.clientHeight / 2 - c * 0.62 };
+        bx.classList.remove("collapsed");
+        const t2 = { duration: DUR * 0.45, easing: EASE };
+        await done([
+          img.animate([{ clipPath: "inset(50% 50% 50% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)" }], t2),
+          tl.animate([{ transform: `translate(${m.x}px, ${m.y}px)` }, { transform: "none" }], t2),
+          br.animate([{ transform: `translate(${-m.x}px, ${-m.y}px)` }, { transform: "none" }], t2),
+        ]);
+      };
+      const swapTitle = (from, to) => {
+        titles.forEach((h) => h.getAnimations().forEach((a) => a.cancel()));
+        titles[from].classList.remove("on");   // its fade-out plays over the switch
+        titles[to].classList.add("on");
+        if (reduceMotion) return;
+        titles[from].animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-24px)" }], { duration: 380, easing: "ease-in" });
+        titles[to].animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+                           { duration: 450, delay: DUR * 0.6, fill: "backwards", easing: "ease-out" });
+      };
+      // play turns until the photos match the stop the page is on; a new stop mid-turn just updates the target
+      const go = async (i) => {
+        if (i < 0 || i >= n) return;
+        index = i; meta();
+        if (running) return;
+        running = true;
+        while (shown !== index) {
+          const to = index, from = shown;
+          shown = to;
+          swapTitle(from, to);
+          placeNav(layoutFor(to));
+          await Promise.all([turn(boxes[0], projects[to].big, layoutFor(to).big, 0),
+                             turn(boxes[1], projects[to].small, layoutFor(to).small, 140)]);
+        }
+        running = false;
+      };
+      // play the projects in turn and loop while the section is on screen; hovering the photos holds the current one
+      const HOLD = 2200;   // pause on each project before the next one turns in
+      let onScreen = false, held = false, timer = 0;
+      const tick = () => {
+        clearTimeout(timer);
+        if (!onScreen || reduceMotion) return;
+        timer = setTimeout(async () => {
+          if (!held && !running && !document.hidden) await go((index + 1) % n);
+          tick();
+        }, HOLD);
+      };
+      new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; tick(); }, { threshold: 0.35 }).observe(story);
+      // with a mouse: over the photos the cursor becomes a round arrow, pointing back on the left half and on on the
+      // right; a click anywhere there goes that way. It's a real cursor image, so no browser shows a second pointer
+      // (the fixed buttons still work from the keyboard and on touch screens)
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const viewEl = story.querySelector(".work-view");
+        const arrow = (dir, k) => {   // a 64 px round arrow, drawn at k times for sharp screens
+          const c = document.createElement("canvas"); c.width = c.height = 64 * k;
+          const x = c.getContext("2d"); x.scale(k, k);
+          x.beginPath(); x.arc(32, 32, 30, 0, Math.PI * 2); x.fillStyle = "rgba(14,14,15,.68)"; x.fill();
+          x.lineWidth = 1; x.strokeStyle = "rgba(237,237,234,.42)"; x.stroke();
+          x.beginPath(); x.moveTo(32 - 3 * dir, 24.5); x.lineTo(32 + 4.5 * dir, 32); x.lineTo(32 - 3 * dir, 39.5);
+          x.lineWidth = 2; x.lineCap = x.lineJoin = "round"; x.strokeStyle = "#EDEDEA"; x.stroke();
+          return c.toDataURL("image/png");
+        };
+        const cursors = [-1, 1].map((dir) => {
+          const one = arrow(dir, 1), two = arrow(dir, 2);
+          return [`url(${one}) 32 32, pointer`, `-webkit-image-set(url(${one}) 1x, url(${two}) 2x) 32 32, pointer`, `image-set(url(${one}) 1x, url(${two}) 2x) 32 32, pointer`];
+        });
+        let side = 0;
+        const aim = (e) => {
+          const r = viewEl.getBoundingClientRect(), s2 = e.clientX - r.left < r.width / 2 ? -1 : 1;
+          if (s2 === side) return;
+          side = s2;
+          // the plain image first; a sharper 2x version replaces it where the browser understands it
+          cursors[s2 < 0 ? 0 : 1].forEach((v) => { viewEl.style.cursor = v; });
+        };
+        viewEl.addEventListener("pointerenter", aim);
+        viewEl.addEventListener("pointermove", aim);
+        viewEl.addEventListener("pointerleave", () => { side = 0; });
+        viewEl.addEventListener("click", (e) => {
+          if (e.target.closest(".wk-nav")) return;   // a keyboard press on a real button handles itself
+          const r = viewEl.getBoundingClientRect();   // the side from where the click landed
+          story.querySelector(e.clientX - r.left < r.width / 2 ? ".wk-nav.prev" : ".wk-nav.next").click();
+        });
+      }
+      const canvasEl = story.querySelector(".work-view");   // the photos and their arrows: hovering either holds the project
+      canvasEl.addEventListener("pointerenter", () => { held = true; });
+      canvasEl.addEventListener("pointerleave", () => { held = false; });
+      // arrows: step back or on (looping), then carry on playing from there
+      story.querySelector(".wk-nav.prev").addEventListener("click", () => { go((index - 1 + n) % n); tick(); });
+      story.querySelector(".wk-nav.next").addEventListener("click", () => { go((index + 1) % n); tick(); });
+    })();
+
+
+    // a reload starts at the top, on the hero
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    scrollTo(0, 0);
+
+    // the impact heading types itself out the first time it comes into view; the untyped letters keep their place
+    const impactH = document.getElementById("impact-h");
+    if (impactH && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // the whole heading keeps its space from the start (the untyped letters are only hidden), so it sits in its final
+      // lines from the first frame: no gap, no line jumping as it types
+      const word = impactH.querySelector(".typein"), text = word.textContent;
+      const typed = document.createElement("span"), rest = document.createElement("span"), caret = document.createElement("span");
+      caret.className = "type-caret"; caret.setAttribute("aria-hidden", "true");
+      rest.style.visibility = "hidden";
+      word.textContent = ""; word.append(typed, rest); typed.textContent = ""; rest.textContent = text;
+      impactH.append(caret);
+      // the caret goes where the next letter is (already laid out, just hidden), so once "for " is typed it drops to the
+      // start of the next line; before a space, and at the very end, it sits just after the last letter typed
+      const placeCaret = () => {
+        const h = impactH.getBoundingClientRect(), r = document.createRange();
+        let x, top, ht;
+        if (rest.firstChild && rest.textContent.length && (rest.textContent[0] !== " " || !typed.textContent)) {
+          r.setStart(rest.firstChild, 0); r.setEnd(rest.firstChild, 1);   // before the next letter (a space next: stay after the word)
+          const b = r.getBoundingClientRect(); x = b.left; top = b.top; ht = b.height;
+        } else {
+          r.setStart(typed.firstChild, typed.textContent.length - 1); r.setEnd(typed.firstChild, typed.textContent.length);
+          const b = r.getBoundingClientRect(); x = b.right; top = b.top; ht = b.height;
+        }
+        const em = parseFloat(getComputedStyle(impactH).fontSize);
+        caret.style.transform = `translate(${x - h.left + em * 0.04}px, ${top - h.top + (ht - em * 0.72) / 2}px)`;
+      };
+      placeCaret();
+      addEventListener("resize", () => { if (!caret.hidden) placeCaret(); });
+      const seen = new IntersectionObserver(([en]) => {
+        if (!en.isIntersecting) return;
+        seen.disconnect();
+        let i = 0;
+        setTimeout(function type() {
+          typed.textContent = text.slice(0, ++i); rest.textContent = text.slice(i);
+          placeCaret();
+          if (i < text.length) setTimeout(type, 55); else setTimeout(() => { caret.hidden = true; }, 1200);
+        }, 350);
+      }, { threshold: 0.8 });
+      seen.observe(impactH);
+    }
+
+    // work titles slide in as their spread scrolls up the screen
+    const spreads = [...document.querySelectorAll(".spread")];
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let ticking = false;
+      const scrub = () => {
+        ticking = false;
+        spreads.forEach((s) => {
+          const top = s.getBoundingClientRect().top + s.querySelector("h3").offsetTop;   // the title's own position, ignoring its transform
+          const p = (innerHeight * 0.98 - top) / (innerHeight * 0.5);
+          const t = Math.min(Math.max(p, 0), 1);
+          s.style.setProperty("--t", (t * t * (3 - 2 * t)).toFixed(3));
+        });
+      };
+      addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(scrub); } }, { passive: true });
+      addEventListener("resize", scrub); scrub();
+    }
+
+    // enquiry form: sent to /api/enquiry (a Vercel function emails it to the studio; who gets it is set on admin.html)
+    const form = document.getElementById("enquiry"), status = document.getElementById("status"), opened = performance.now();
+    let sending = false;
+    if (form) form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      const el = form.elements, name = el.name.value.trim(), email = el.email.value.trim();
+      if (!name) { status.textContent = "Add your name so we know who to reply to."; el.name.focus(); return; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) { status.textContent = "Add an email address we can reply to."; el.email.focus(); return; }
+      const btn = form.querySelector('[type="submit"]');
+      sending = true; btn.disabled = true; status.textContent = "Sending…";
+      const body = { name, email, date: el.date.value, location: el.location.value, event: el.event.value,
+        website: el.website.value, elapsed: Math.round(performance.now() - opened) };
+      try {
+        const r = await fetch("api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => null);
+        if (!j) throw new Error("preview");                       // no server behind this copy of the site
+        if (!r.ok) { status.textContent = j.error; if (j.field && el[j.field]) el[j.field].focus(); return; }
+        form.reset(); form.querySelector(".date-btn span").textContent = "Pick a date";
+        status.textContent = `Thanks ${name.split(" ")[0]}, that's sent. We'll be in touch within two working days.`;
+      } catch {
+        status.textContent = "This copy of the site can't send forms. Email us at info@modul-labs.com and we'll get back to you.";
+      } finally { sending = false; btn.disabled = false; }
+    });
+  })();
+</script>
+<script>
+  // One scroll, one block: each scroll gesture moves the page on to the next block (or back to the one before),
+  // so a quick flick can't skip past a section. A block much taller than the screen has two stops: its top, then its bottom.
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement, hero = document.querySelector(".hero");
+    const blocks = [...document.querySelectorAll("main > section")];
+    // where each block starts in the page (pinned blocks report where they're pinned, so add up heights instead)
+    const stops = () => {
+      const vh = innerHeight, max = root.scrollHeight - vh, out = [0];
+      let top = hero.offsetHeight;
+      for (const b of blocks) {
+        const h = b.offsetHeight;
+        out.push(top);
+        // a little overflow shows anyway as the next block slides over; the last block (contact) scrolls freely instead
+        if (b !== blocks[blocks.length - 1] && h - vh > vh * 0.3) out.push(top + h - vh);
+        top += h;
+      }
+      return [...new Set(out.map((v) => Math.round(Math.min(max, v))))].sort((a, b) => a - b);
+    };
+    // where a block starts in the page, for the menu links
+    const startOf = (el) => { let top = hero.offsetHeight; for (const b of blocks) { if (b === el) break; top += b.offsetHeight; } return Math.min(top, root.scrollHeight - innerHeight); };
+    const navTo = (go) => document.querySelectorAll(".nav-links a").forEach((a) => a.addEventListener("click", (e) => {
+      const el = document.querySelector(a.getAttribute("href"));
+      if (!el || !blocks.includes(el)) return;
+      e.preventDefault();
+      go(startOf(el));
+    }));
+    // Touch screens and Macs: the browser's own snapping, to markers at the same stops. It follows a flick's or a
+    // trackpad's momentum natively, which a script can't do reliably (a Mac trackpad's swipe ramps up unevenly and its
+    // momentum runs on for a second or two). Off while typing in the form, so it never fights the keyboard.
+    const mac = /mac|iphone|ipad|ipod/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent);
+    if (matchMedia("(pointer: coarse)").matches || mac) {
+      const holder = document.createElement("div");
+      holder.className = "block-stops"; holder.setAttribute("aria-hidden", "true");
+      document.body.append(holder);
+      // snapping is on above the last section; inside it (the contact form) the page scrolls freely, and never while typing
+      let typing = false, lastStop = 0;
+      const update = () => root.classList.toggle("snap-blocks", !typing && scrollY <= lastStop + 4);
+      const place = () => { const S = stops(); lastStop = S[S.length - 1]; holder.innerHTML = S.map((v) => `<i style="top:${v}px"></i>`).join(""); update(); };
+      addEventListener("resize", place); addEventListener("load", place); document.fonts?.ready.then(place); place();
+      addEventListener("scroll", update, { passive: true });
+      addEventListener("focusin", (e) => { if (e.target.matches("input, textarea, select")) { typing = true; update(); } });
+      addEventListener("focusout", () => { typing = false; update(); });
+      navTo((to) => scrollTo({ top: to, behavior: "smooth" }));
+      return;
+    }
+    // other computers (a mouse wheel, mostly): a new scroll gesture glides to the next stop; the rest of that same gesture (a spun wheel,
+    // or a trackpad's momentum, which keeps sending fading events for a second or so) is held back so it can't skip on.
+    // A new gesture is: a pause, a change of direction, or a push that's clearly stronger than the fading momentum.
+    // Scrolling the other way mid-glide turns it round; nothing is ever held back for more than HOLD_MAX.
+    const HOLD_MAX = 1200;
+    let anim = 0, animDir = 0, animTo = 0, gestureDir = 0, gestureStart = 0, lastT = 0, lastD = 0;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const glide = (to) => {
+      const from = scrollY, dist = to - from;
+      cancelAnimationFrame(anim); anim = 0;
+      if (Math.abs(dist) < 2) return;
+      animDir = Math.sign(dist); animTo = to;
+      const dur = Math.min(950, 480 + Math.abs(dist) * 0.38), t0 = performance.now();
+      root.style.scrollBehavior = "auto";
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        scrollTo(0, from + dist * ease(k));
+        if (k < 1) anim = requestAnimationFrame(step);
+        else { anim = 0; animDir = 0; root.style.scrollBehavior = ""; }
+      };
+      anim = requestAnimationFrame(step);
+    };
+    const next = (dir, from = scrollY) => {
+      const S = stops(), y = from;
+      return dir > 0 ? S.find((v) => v > y + 2) : [...S].reverse().find((v) => v < y - 2);
+    };
+    navTo(glide);
+    addEventListener("wheel", (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;   // pinch-zoom and sideways scrolls pass through
+      if (e.target.closest?.("textarea, .cal")) return;                   // let a text box or the calendar scroll itself
+      if (!anim) { const S = stops(); if (scrollY > S[S.length - 1] + 2) { lastT = e.timeStamp || performance.now(); return; } }   // inside the last section: scroll freely
+      const now = e.timeStamp || performance.now(), dir = Math.sign(e.deltaY), d = Math.abs(e.deltaY);   // the event's own time: a busy frame can't fake a pause
+      const fresh = now - lastT > 180 || dir !== gestureDir || (d > lastD * 1.5 + 4 && now - gestureStart > 250) || (now - gestureStart > HOLD_MAX && d >= lastD && d >= 4);   // fading momentum is never new; steady input past HOLD_MAX is
+      lastT = now; lastD = d;
+      if (!fresh) { e.preventDefault(); return; }                         // the same gesture: already handled
+      gestureDir = dir; gestureStart = now;
+      // a new push the same way mid-glide carries on to the block after the one it's heading for
+      const to = anim && dir === animDir ? next(dir, animTo) : next(dir);
+      if (anim && dir === animDir && to === undefined) { e.preventDefault(); return; }
+      if (to === undefined) { cancelAnimationFrame(anim); anim = 0; root.style.scrollBehavior = ""; return; }   // past the last stop: scroll normally
+      e.preventDefault();
+      glide(to);
+    }, { passive: false });
+    // the keyboard and the scrollbar still scroll normally; a stop part-way between the hero and the statement settles
+    let settle = 0;
+    addEventListener("scroll", () => {
+      clearTimeout(settle);
+      if (anim) return;
+      settle = setTimeout(() => {
+        const end = hero.offsetHeight, y = scrollY;
+        if (!anim && y > 1 && y < end - 1) glide(y > end / 2 ? end : 0);
+      }, 220);
+    }, { passive: true });
+  })();
+  // stacking sections: a section taller than the screen stays put once its bottom reaches the bottom of the screen
+  (() => {
+    const els = [...document.querySelectorAll("main > section.block, main > section.what")];
+    const set = () => els.forEach((el) => el.style.setProperty("--stick", `${Math.min(0, innerHeight - el.offsetHeight)}px`));
+    addEventListener("resize", set);
+    addEventListener("load", set);
+    document.fonts?.ready.then(set);
+    set();
+  })();
+  // the bar behind the logo shows once the hero has mostly scrolled away
+  (() => {
+    const hero = document.querySelector(".hero");
+    const check = () => document.documentElement.classList.toggle("scrolled", scrollY > hero.offsetHeight * 0.8);
+    addEventListener("scroll", check, { passive: true });
+    addEventListener("resize", check);
+    check();
+  })();
+  // Header colour (as on the GPP site): look at what's behind the menu links and the button and set each to black or
+  // white to suit. Photos, video and the 3D count as dark; otherwise the first solid background decides.
+  // (The Modul logo handles itself: it inverts against whatever is behind it.)
+  (() => {
+    const nav = document.getElementById("nav"), root = document.documentElement;
+    const parts = [nav.querySelector(".nav-links"), nav.querySelector(".nav-try"), nav.querySelector(".nav-menu")].filter(Boolean);
+    const lum = (c) => {
+      const m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+      if (!m || (m[4] !== undefined && +m[4] < 0.5)) return null;
+      return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255;
+    };
+    const lightAt = (x, y) => {
+      if (root.classList.contains("scrolled")) return false;           // the dark menu bar is behind it
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (nav.contains(el) || el.closest(".nav-logo")) continue;
+        if (el === document.body || el === root) break;
+        if (/^(IMG|VIDEO|CANVAS)$/.test(el.tagName)) return false;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || +cs.opacity < 0.3) continue;
+        if (cs.backgroundImage !== "none" && !cs.backgroundImage.includes("gradient")) return false;
+        const L = lum(cs.backgroundColor);
+        if (L !== null) return L > 0.55;
+      }
+      return (lum(getComputedStyle(document.body).backgroundColor) ?? 0) > 0.55;
+    };
+    let queued = false;
+    const check = () => {
+      queued = false;
+      parts.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width) return;   // hidden at this screen size
+        el.classList.toggle("on-light", lightAt(r.left + r.width / 2, r.top + r.height / 2));
+      });
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    check();
+  })();
+  // Phones: the Menu button opens a full-screen menu; its links close it and glide to their section
+  (() => {
+    const btn = document.getElementById("nav-menu"), sheet = document.getElementById("nav-sheet"), root = document.documentElement;
+    if (!btn || !sheet) return;
+    const set = (open) => {
+      root.classList.toggle("menu-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      if (open) sheet.hidden = false;
+      sheet.inert = !open;
+    };
+    sheet.inert = true;
+    btn.addEventListener("click", () => set(!root.classList.contains("menu-open")));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("menu-open")) { set(false); btn.focus(); } });
+    sheet.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault(); set(false);
+      const go = a.dataset.go, twin = document.querySelector(`.nav-links a[href="${go}"]`);
+      // Work and Services use the menu bar's own glide; Contact (the last block) scrolls to the end
+      requestAnimationFrame(() => twin ? twin.click() : document.querySelector(go)?.scrollIntoView({ behavior: "smooth" }));
+    }));
+    matchMedia("(min-width: 641px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+  })();
+  // Photos fade in once they've loaded (as on the GPP site), rather than popping in. The What we do and Add-ons
+  // photos run their own transitions, so they're left alone.
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const skip = ".wk-box img, .story-visual img, .nav-logo img";
+    const prep = (im) => {
+      if (im.__fi || im.matches(skip)) return; im.__fi = 1;
+      if (im.complete && im.naturalWidth) return;
+      im.setAttribute("data-fi", "0");
+      im.addEventListener("load", () => { im.removeAttribute("data-fi"); im.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "ease" }); }, { once: true });
+      im.addEventListener("error", () => im.removeAttribute("data-fi"), { once: true });
+    };
+    [...document.images].forEach(prep);
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === "IMG") prep(n); else n.querySelectorAll?.("img").forEach(prep);
+    }))).observe(document.body, { childList: true, subtree: true });
+  })();
+</script>
+<script src="js/datepick.js"></script>
+<script type="module" src="js/hero.js"></script>
+<script type="module" src="js/assembly.js?v=2026-12-17i"></script>
+</body></html>

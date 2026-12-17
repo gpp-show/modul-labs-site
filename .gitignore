@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets: set these in Vercel, never commit them
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Build output and go-live zips (rebuilt from web/)
+dist/
+
+# Local working folders kept out of the repo
+.backup/
+exports/
+blender/
+figma/
+assets/
+.claude/
+
+# macOS
+.DS_Store
